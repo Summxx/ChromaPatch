@@ -51,6 +51,11 @@ public final class Patcher {
 			return info.getProperty("output");
 		}
 
+		// shader name for messages: first word of the base ("Photon v1.4")
+		String shader() {
+			return info.getProperty("shader", info.getProperty("base", info.getProperty("name")).split(" ")[0]);
+		}
+
 		boolean matches(ZipFile zip, String root) throws IOException {
 			String text = read(zip, root + info.getProperty("detect.file"));
 			if (text == null || !text.contains(info.getProperty("detect.contains"))) return false;
@@ -97,11 +102,13 @@ public final class Patcher {
 		return out;
 	}
 
-	// patch data in use
+	// patch data in use: with several patches in the jar, only those whose pack exists
 	public static List<PatchData> active(File gameDir) {
 		List<PatchData> out = new ArrayList<PatchData>();
 		try {
-			for (Profile p : new Patcher(gameDir).profiles) out.add(p.data);
+			List<Profile> all = new Patcher(gameDir).profiles;
+			File packs = new File(gameDir, "shaderpacks");
+			for (Profile p : all) if (all.size() == 1 || new File(packs, p.output() + ".zip").isFile()) out.add(p.data);
 		} catch (Exception e) {
 			log("could not read patch data: " + e);
 		}
@@ -158,11 +165,18 @@ public final class Patcher {
 					patcher.fail(e.getKey(), e.getValue().getName() + " could not be read.");
 				}
 			}
+			// a shader is only asked for when no supported one is there
+			boolean any = !sources.isEmpty();
+			String missing = "";
 			for (Profile p : patcher.profiles) {
 				if (sources.containsKey(p)) continue;
-				String name = p.info.getProperty("name");
-				if (new File(packs, p.output() + ".zip").isFile()) patcher.ok(p);
-				else patcher.lines.add("No " + name + " zip found in shaderpacks. Download " + name + " from its official page and restart the game.");
+				if (new File(packs, p.output() + ".zip").isFile()) {
+					patcher.ok(p);
+					any = true;
+				} else if (!missing.contains(p.shader())) missing += (missing.isEmpty() ? "" : " or ") + p.shader();
+			}
+			if (!any && !missing.isEmpty()) {
+				patcher.lines.add("No " + missing + " zip found in shaderpacks. Download " + (missing.contains(" or ") ? "one" : missing) + " from its official page and restart the game.");
 			}
 			report = patcher.lines;
 		} catch (Exception e) {

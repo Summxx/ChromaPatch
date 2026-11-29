@@ -1,5 +1,53 @@
 # Changelog
 
+## Chroma Patch 1.1.0
+- GTNH: Photon Shaders v1.4 is supported, the 1.7.10 jar writes "Photon [OBS07-Chroma Patch]" next to photon_v1.4.zip
+- GTNH: Angelica font antialiasing is now turned off while the world is drawn (was only with a lower render resolution), so Nuclear Control panels and signs stay right in Photon. HUD and menus keep it
+- Includes Photon GTNH patch 1.1.0 and Eclipse GTNH patch 1.1.0 (1.7.10), and Eclipse patch 1.1.0 (1.20.1, 1.21.1)
+
+## Photon GTNH patch 1.1.0
+- About 770 GTNH blocks supported: mod leaves and plants wave, mod lamps glow in their colour, mod glass is tinted like stained glass, portals
+- Glow from PBR resource packs works out of the box: normal and specular maps are on by default
+- Glowing microblocks and shapes (ForgeMultipart, ArchitectureCraft, Chisel glowstone) keep their colours
+- Modded lamps glow again (Photon 1.4 gave them the glass material)
+- Enchantment glint, block breaking cracks and translucent entities use the right render path on Angelica
+- With Photonics on GTNH: traced lamp light and sky light work, the lighting mode is Basic
+- With Photonics on GTNH: reflections continue in the voxel world where screen space reflections miss, on opaque blocks, water and glass (options in the Photonics screen)
+- New presets Low, Medium, High and Ultra + Photonics: Photonics on with the stock lighting. The base presets turn Photonics off and use a dimmer, whiter block light (Blocklight Intensity 0.50, colour 1.00 / 0.85 / 0.78, Cave Lighting 0.50) so GTNH bases full of lamps are no longer washed out
+- With Photonics: the AE2 controller lights its surroundings. Picture brightness 1.04 by default
+- The patch version is shown at the top of the shader options
+- New Chroma Settings page: every option the patch adds is in one place
+- New option Color LUT in Chroma Settings: four colour looks (Glacier, Prism, Nostalgia, Blue Hour) and a strength slider, off by default
+- Custom LUT: put your own 512x512 LUT image in place of shaders/image/lut/lut1.png and pick Custom
+
+## Eclipse GTNH patch 1.1.0
+- New option Color LUT in Chroma Settings: four colour looks (Glacier, Prism, Nostalgia, Blue Hour) and a strength setting, off by default
+- Custom LUT: put your own 512x512 LUT image in place of shaders/texture/lut/lut1.png and pick Custom
+- Softer night fog in all OBS07 presets: lamp light in the fog is five times weaker in Ultimate (Fog Light Propagation Brightness 10) and Night Fog Ambient is halved (0.25)
+- Ultimate gets the 1.0.2 atmosphere back: godrays, fog drift, dust, lit fog and lamp light wells (heavier than 1.0.3, use Normal or Performance for more fps)
+- Preset Atmosphere removed, Ultimate replaces it
+- OBS07 Ultimate Vanilla is the default look on a fresh install (no night fog, godrays, dust or light wells), pick OBS07 Ultimate for the full atmosphere
+- Stronger lamp glow in all OBS07 presets (Kura emission settings), Emission Multiplier 1.0 so it does not stack with Sharp Bloom, new steps 1.25 and 1.5
+- With Photonics: lighting mode Basic by default, ReSTIR can be picked in the Photonics screen
+- Glowing faces light by area (by Tipers): a glowing face lights its surroundings by how much of it glows, a small LED barely lights, a full panel lights the room. Options in Chroma Settings, Tipers
+- Sharp Bloom (by Tipers) in Chroma Settings, Tipers: only light sources feed the bloom blur, the rest of the picture stays sharp. Surface Glow and Wide Glow set how far the glow goes
+- Glowing Blocks Give Light is now deprecated and off: it lit every glowing block at full strength, even a tiny LED (red floods around GT casings)
+- Keep Vanilla Block Light is off by default and in every preset: it left torch coloured patches under microblock lamps
+- Jungle biome fog is off in Ultimate and Ultimate Vanilla (cyan haze in bases built in BoP jungle biomes)
+- Fixes by Neeyo: no more black frames from a broken exposure value, clouds behind glass no longer draw over the pane, slabs, microblocks and shapes no longer go dark in patches (Partial Block Light)
+- New option Metal Base Colour (by Neeyo) in Chroma Settings, Neeyo: metals keep part of their colour indoors, off by default
+- Atmosphere page renamed Chroma Settings and reorganised: night fog, godrays and dust, light wells, glass light, with Tipers and Neeyo pages (credits on hover)
+- With Photonics (alpha): new Reflection Mode in the Photonics screen. SSR + Raytraced finds reflections on screen first and traces the world only where the screen has nothing, SSR Only skips the trace. Raytraced stays the default
+- Screen space reflections work again when Photonics is installed but turned off in the shader options
+
+## Eclipse patch 1.1.0
+- New option Colour LUT in the colour settings: four colour looks (Glacier, Prism, Nostalgia, Blue Hour) and a strength setting, off by default
+- Custom LUT: put your own 512x512 LUT image in place of shaders/texture/lut/lut1.png and pick Custom
+- Softer night fog in all OBS07 presets: lamp light in the fog is five times weaker in Ultimate (Fog Light Propagation Brightness 10) and Night Fog Ambient is halved (0.25)
+- Ultimate gets the 1.0.2 atmosphere back: godrays, fog drift, dust, lit fog and lamp light wells (heavier than 1.0.3, use Normal or Performance for more fps)
+- Preset Atmosphere removed, Ultimate replaces it
+- Stronger lamp glow in all OBS07 presets (Kura emission settings)
+
 ## Chroma Patch 1.0.3
 - GTNH: GregTech multiblock effects (space elevator, black hole, Godforge...) stay in place with shader packs that render at a lower resolution (FSR)
 - GTNH: text on signs and Nuclear Control panels stays on its block with FSR too (font antialiasing is turned off while the world is drawn)

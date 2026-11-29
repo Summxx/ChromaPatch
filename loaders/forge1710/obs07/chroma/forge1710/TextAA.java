@@ -8,9 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-// Angelica draws antialiased text with its own GL shader, outside the shader pack: with a lower render
-// resolution (FSR2_SCALE) signs and Nuclear Control panels lose their text. With font AA off, text in
-// the world goes through the pack, so AA is turned off while the world is drawn, back on for the HUD and menus.
+// Angelica draws antialiased text with its own GL shader, outside the shader pack: signs and Nuclear Control
+// panels lose their text with a lower render resolution (FSR2_SCALE) or break in deferred packs (Photon).
+// With font AA off, text in the world goes through the pack, so AA is turned off while the world is drawn,
+// back on for the HUD and menus.
 public final class TextAA {
 
 	private static Field mode;
@@ -34,7 +35,7 @@ public final class TextAA {
 	public void renderTick(TickEvent.RenderTickEvent e) {
 		if (e.phase == TickEvent.Phase.START) {
 			// theWorld
-			if (Minecraft.func_71410_x().field_71441_e != null && RenderScale.packScale() > 0f) off();
+			if (Minecraft.func_71410_x().field_71441_e != null) off();
 		} else {
 			restore();
 		}
