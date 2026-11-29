@@ -43,7 +43,7 @@ The edit adds an atmosphere pass (lit night fog, godrays, dust, lamp light wells
 
 - **[Eclipse](https://github.com/Merlin1809/Eclipse-Shader)** by Merlin1809, based on Chocapic13's work.
 - **[Photon](https://github.com/sixthsurge/photon)** by SixthSurge (GTNH patch).
-- **[Photonics](https://modrinth.com/mod/photonics)** by Redi2Go, ported to GTNH as Photonics NH.
+- **[Photonics](https://modrinth.com/mod/photonics)** by Redi2Go and Essentuan, ported to GTNH as [Photonics NH](https://github.com/Summxx/PhotonicsNH).
 - **Eclipse edit (KuraEdit)** by Kurama75, including the coloured candle light, Chisel antiblocks and GregTech coil colours, and the KuraBalanced preset.
 - **Tipers** for Glowing Faces Light By Area and Sharp Bloom (Eclipse GTNH).
 - **Neeyo** for the Eclipse fixes: exposure guard, partial block light, clouds behind glass, Metal Base Colour (Eclipse GTNH).
@@ -146,7 +146,7 @@ Photon on GTNH has the Photon presets **Low**, **Medium**, **High** and **Ultra*
 
 # Photonics NH (alpha)
 
-**Photonics NH** is a port of [Photonics](https://modrinth.com/mod/photonics) by Redi2Go to GT New Horizons (Forge 1.7.10, Angelica). It is a separate mod, released on its own page with its source code under LGPL-3.0. Chroma Patch does not need it, but the GTNH patches use it when it is installed.
+**[Photonics NH](https://github.com/Summxx/PhotonicsNH)** is a port of [Photonics](https://modrinth.com/mod/photonics) by Redi2Go and Essentuan to GT New Horizons (Forge 1.7.10, Angelica). It is a separate mod with its source code under LGPL-3.0: download it from its [releases](https://github.com/Summxx/PhotonicsNH/releases). Chroma Patch does not need it, but the GTNH patches use it when it is installed.
 
 What it adds to Eclipse and Photon on GTNH:
 - Lamp light traced in the world, with shadows, in the colour of each lamp
