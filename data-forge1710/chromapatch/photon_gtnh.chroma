@@ -1,7 +1,7 @@
 CHROMA 1
 @info 11
 id=photon_gtnh
-version=1.1.0
+version=1.2.0
 engine=1
 base=Photon v1.4
 name=Photon GTNH
@@ -10,7 +10,7 @@ detect.contains=Photon Shaders
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_US.lang,shaders/block.properties
 output=Photon [OBS07-Chroma Patch]
-changelog=- About 770 GTNH blocks supported: mod leaves and plants wave, mod lamps glow in their colour, mod glass is tinted like stained glass, portals\n- Glow from PBR resource packs works out of the box: normal and specular maps are on by default\n- Glowing microblocks and shapes (ForgeMultipart, ArchitectureCraft, Chisel glowstone) keep their colours\n- Modded lamps glow again (Photon 1.4 gave them the glass material)\n- Enchantment glint, block breaking cracks and translucent entities use the right render path on Angelica\n- With Photonics on GTNH: traced lamp light and sky light work, the lighting mode is Basic\n- With Photonics on GTNH: reflections continue in the voxel world where screen space reflections miss, on opaque blocks, water and glass (options in the Photonics screen)\n- New presets Low, Medium, High and Ultra + Photonics: Photonics on with the stock lighting. The base presets turn Photonics off and use a dimmer, whiter block light (Blocklight Intensity 0.50, colour 1.00 / 0.85 / 0.78, Cave Lighting 0.50) so GTNH bases full of lamps are no longer washed out\n- With Photonics: the AE2 controller lights its surroundings. Picture brightness 1.04 by default\n- The patch version is shown at the top of the shader options\n- New Chroma Settings page: every option the patch adds is in one place\n- New option Color LUT in Chroma Settings: four colour looks (Glacier, Prism, Nostalgia, Blue Hour) and a strength slider, off by default\n- Custom LUT: put your own 512x512 LUT image in place of shaders/image/lut/lut1.png and pick Custom
+changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading
 @mod shaders/block.properties 10 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
 @hunk 6 160
 o d813caf9fef3 d813caf9fef3
@@ -4829,6 +4829,54 @@ o 983196ef5fce 59825e6b59f4
 |}
 |
 |#endif // INCLUDE_LIGHTING_VOXEL_REFLECTIONS
+@mod shaders/include/post_processing/tonemap_operators.glsl 1 - 16d46ec96c3134af4afea902360f27039b8a279c
+@hunk 4 42
+o d1c32ea3412c 205112a8b755
+o c2b7df6201fd c2b7df6201fd
+o da39a3ee5e6b da39a3ee5e6b
+o 541ef322c383 541ef322c383
+=0
+=1
+=2
++// AgX by Troy Sobotka, Rec. 2020 fit from three.js; neons desaturate toward white instead of clipping
++const mat3 agx_inset = mat3(
++    0.856627153315983, 0.137318972929847, 0.11189821299995,
++    0.0951212405381588, 0.761241990602591, 0.0767994186031903,
++    0.0482516061458583, 0.101439036467562, 0.811302368396859
++);
++const mat3 agx_outset = mat3(
++    1.1271005818144368, -0.1413297634984383, -0.14132976349843826,
++    -0.11060664309660323, 1.157823702216272, -0.11060664309660294,
++    -0.016493938717834573, -0.016493938717834257, 1.2519364065950405
++);
++
++vec3 agx_base(vec3 rgb) {
++    const float min_ev = -12.47393;
++    const float max_ev = 4.026069;
++
++    rgb = agx_inset * (rgb * 1.2); // 1.2 matches the Lottes mid grey
++    rgb = clamp01((log2(max(rgb, 1e-10)) - min_ev) / (max_ev - min_ev));
++
++    vec3 x2 = rgb * rgb;
++    vec3 x4 = x2 * x2;
++    return 15.5 * x4 * x2 - 40.14 * x4 * rgb + 31.96 * x4 - 6.868 * x2 * rgb
++        + 0.4298 * x2 + 0.1191 * rgb - 0.00232;
++}
++
++vec3 agx_end(vec3 rgb) {
++    return pow(max(agx_outset * rgb, 0.0), vec3(2.2));
++}
++
++vec3 tonemap_agx(vec3 rgb) { return agx_end(agx_base(rgb)); }
++
++// Punchy look: more contrast and saturation
++vec3 tonemap_agx_punchy(vec3 rgb) {
++    rgb = pow(max(agx_base(rgb), 0.0), vec3(1.35));
++    float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
++    return agx_end(luma + 1.4 * (rgb - luma));
++}
++
+=3
 @mod shaders/include/surface/material.glsl 1 - f4f4103d93081ecd9c999c7cf25309935ed4b12d
 @hunk 7 21
 o 2a9adda6eab3 c2b7df6201fd
@@ -4859,7 +4907,7 @@ o f262f35fdad7 3f5cfcae3fba
 =4
 =5
 =6
-@mod shaders/lang/en_US.lang 6 - 0f7e72862fd996464267010dcd5fa824099eb2d8
+@mod shaders/lang/en_US.lang 9 - 0f7e72862fd996464267010dcd5fa824099eb2d8
 @hunk 6 10
 o 0a74cac91e5b 0a74cac91e5b
 o c17b29debeb1 c17b29debeb1
@@ -4904,7 +4952,22 @@ o da39a3ee5e6b da39a3ee5e6b
 =2
 +option.OBS07_PATCH_LABEL               = §6OBS07 Chroma Patch§r - GTNH
 +prefix.OBS07_PATCH_LABEL               = V
-+value.OBS07_PATCH_LABEL.0              = 1.1.0
++value.OBS07_PATCH_LABEL.0              = 1.2.0
+=3
+=4
+=5
+@hunk 6 8
+o e086c9c0bd63 e086c9c0bd63
+o 1e59815a965c 1e59815a965c
+o 6afc44532b09 6afc44532b09
+o da39a3ee5e6b da39a3ee5e6b
+o 754b4beb3b25 754b4beb3b25
+o da39a3ee5e6b da39a3ee5e6b
+=0
+=1
+=2
++value.tonemap.tonemap_agx = AgX
++value.tonemap.tonemap_agx_punchy = AgX Punchy
 =3
 =4
 =5
@@ -4929,6 +4992,36 @@ o e887121e6ccd e887121e6ccd
 +option.OBS07_LUT_STRENGTH              = LUT Strength
 +option.OBS07_LUT_STRENGTH.comment      = 1 = the full look of the LUT, lower values mix it with the original image
 +
+=3
+=4
+=5
+@hunk 6 8
+o fbe93da36d10 fbe93da36d10
+o 128b66728c65 128b66728c65
+o 4d6b7ec9d1d4 4d6b7ec9d1d4
+o da39a3ee5e6b da39a3ee5e6b
+o ef659d023ae1 ef659d023ae1
+o 4da27afbbe1c 4da27afbbe1c
+=0
+=1
+=2
++value.tonemap_left.tonemap_agx = AgX
++value.tonemap_left.tonemap_agx_punchy = AgX Punchy
+=3
+=4
+=5
+@hunk 6 8
+o b714c5c4749a b714c5c4749a
+o a85b69f074ad a85b69f074ad
+o 1570f6721d20 1570f6721d20
+o da39a3ee5e6b da39a3ee5e6b
+o 32769d8fc387 4e0bc5a1e866
+o da39a3ee5e6b da39a3ee5e6b
+=0
+=1
+=2
++value.tonemap_right.tonemap_agx = AgX
++value.tonemap_right.tonemap_agx_punchy = AgX Punchy
 =3
 =4
 =5
@@ -4976,7 +5069,7 @@ o 05adb1bbd23e 05adb1bbd23e
 =3
 =4
 =5
-@props shaders/lang/en_US.lang 74
+@props shaders/lang/en_US.lang 86
 add profile.ultra 1
 |profile.low_photonics                  = §eLow + Photonics
 add profile.low_photonics 1
@@ -4994,7 +5087,11 @@ add value.INFO.3 1
 add option.OBS07_PATCH_LABEL 1
 |prefix.OBS07_PATCH_LABEL               = V
 add prefix.OBS07_PATCH_LABEL 1
-|value.OBS07_PATCH_LABEL.0              = 1.1.0
+|value.OBS07_PATCH_LABEL.0              = 1.2.0
+add value.tonemap.tonemap_reinhard_jodie 1
+|value.tonemap.tonemap_agx = AgX
+add value.tonemap.tonemap_agx 1
+|value.tonemap.tonemap_agx_punchy = AgX Punchy
 add option.PURKINJE_SHIFT_INTENSITY 1
 |option.OBS07_LUT                       = Color LUT
 add option.OBS07_LUT 1
@@ -5015,6 +5112,14 @@ add value.OBS07_LUT.5 1
 |option.OBS07_LUT_STRENGTH              = LUT Strength
 add option.OBS07_LUT_STRENGTH 1
 |option.OBS07_LUT_STRENGTH.comment      = 1 = the full look of the LUT, lower values mix it with the original image
+add value.tonemap_left.tonemap_reinhard_jodie 1
+|value.tonemap_left.tonemap_agx = AgX
+add value.tonemap_left.tonemap_agx 1
+|value.tonemap_left.tonemap_agx_punchy = AgX Punchy
+add value.tonemap_right.tonemap_reinhard_jodie 1
+|value.tonemap_right.tonemap_agx = AgX
+add value.tonemap_right.tonemap_agx 1
+|value.tonemap_right.tonemap_agx_punchy = AgX Punchy
 add value.PHOTONICS_LIGHTING_MODE.SIMPLE 1
 |value.PHOTONICS_LIGHTING_MODE.BASIC   = Sharp
 add option.PHOTONICS_SHARP_MAX_SAMPLES 1
@@ -6074,7 +6179,7 @@ o 4fdc2dfc9351 4fdc2dfc9351
 =4
 =5
 =6
-@mod shaders/settings.glsl 7 - 2fcb7b64f70ce188ea117cb3ca499d396b1d4105
+@mod shaders/settings.glsl 8 - 2fcb7b64f70ce188ea117cb3ca499d396b1d4105
 @hunk 8 8
 o e0fea2bb5e21 8f8d0afe5a1f
 o 280f9000b595 348ccd4a02ac
@@ -6092,7 +6197,9 @@ o fa9e7ffd0b03 c747e841e64c
 =5
 =6
 =7
-@hunk 7 7
+@hunk 9 9
+o da39a3ee5e6b da39a3ee5e6b
+o 5966065b3503 5966065b3503
 o da39a3ee5e6b da39a3ee5e6b
 o 43c285304bfc 3cc594a0c485
 o da39a3ee5e6b da39a3ee5e6b
@@ -6103,10 +6210,12 @@ o 9682efeb3358 d15a3c37a46b
 =0
 =1
 =2
-+  #define GRADE_BRIGHTNESS 1.04 // [0.00 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.10 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.20 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.30 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.40 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.50 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.60 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.70 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.80 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 1.00 1.01 1.02 1.03 1.04 1.05 1.06 1.07 1.08 1.09 1.10 1.11 1.12 1.13 1.14 1.15 1.16 1.17 1.18 1.19 1.20 1.21 1.22 1.23 1.24 1.25 1.26 1.27 1.28 1.29 1.30 1.31 1.32 1.33 1.34 1.35 1.36 1.37 1.38 1.39 1.40 1.41 1.42 1.43 1.44 1.45 1.46 1.47 1.48 1.49 1.50 1.51 1.52 1.53 1.54 1.55 1.56 1.57 1.58 1.59 1.60 1.61 1.62 1.63 1.64 1.65 1.66 1.67 1.68 1.69 1.70 1.71 1.72 1.73 1.74 1.75 1.76 1.77 1.78 1.79 1.80 1.81 1.82 1.83 1.84 1.85 1.86 1.87 1.88 1.89 1.90 1.91 1.92 1.93 1.94 1.95 1.96 1.97 1.98 1.99 2.00]
++  #define tonemap tonemap_agx_punchy // [tonemap_agx_punchy tonemap_agx tonemap_lottes tonemap_aces_fit tonemap_aces_full tonemap_hejl_2015 tonemap_hejl_burgess tonemap_tech tonemap_uncharted_2 tonemap_ozius tonemap_reinhard tonemap_reinhard_jodie]
 =4
-=5
++  #define GRADE_BRIGHTNESS 1.04 // [0.00 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.10 0.11 0.12 0.13 0.14 0.15 0.16 0.17 0.18 0.19 0.20 0.21 0.22 0.23 0.24 0.25 0.26 0.27 0.28 0.29 0.30 0.31 0.32 0.33 0.34 0.35 0.36 0.37 0.38 0.39 0.40 0.41 0.42 0.43 0.44 0.45 0.46 0.47 0.48 0.49 0.50 0.51 0.52 0.53 0.54 0.55 0.56 0.57 0.58 0.59 0.60 0.61 0.62 0.63 0.64 0.65 0.66 0.67 0.68 0.69 0.70 0.71 0.72 0.73 0.74 0.75 0.76 0.77 0.78 0.79 0.80 0.81 0.82 0.83 0.84 0.85 0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 1.00 1.01 1.02 1.03 1.04 1.05 1.06 1.07 1.08 1.09 1.10 1.11 1.12 1.13 1.14 1.15 1.16 1.17 1.18 1.19 1.20 1.21 1.22 1.23 1.24 1.25 1.26 1.27 1.28 1.29 1.30 1.31 1.32 1.33 1.34 1.35 1.36 1.37 1.38 1.39 1.40 1.41 1.42 1.43 1.44 1.45 1.46 1.47 1.48 1.49 1.50 1.51 1.52 1.53 1.54 1.55 1.56 1.57 1.58 1.59 1.60 1.61 1.62 1.63 1.64 1.65 1.66 1.67 1.68 1.69 1.70 1.71 1.72 1.73 1.74 1.75 1.76 1.77 1.78 1.79 1.80 1.81 1.82 1.83 1.84 1.85 1.86 1.87 1.88 1.89 1.90 1.91 1.92 1.93 1.94 1.95 1.96 1.97 1.98 1.99 2.00]
 =6
+=7
+=8
 @hunk 6 8
 o 2f26706796e5 40443be5c576
 o ddb998d9ec66 b7d9053ee506
@@ -6136,6 +6245,23 @@ o ea571c6dfdd2 9f0d1640835e
 =3
 =4
 =5
+@hunk 8 8
+o 7f62d402b4f3 01a148384df4
+o ea33212e6378 ea33212e6378
+o 107a5834f991 107a5834f991
+o 727e68166a46 d4f70dbbabe1
+o 96e41b6a9b5a 4df6300400e9
+o f25f2c54c246 168b2149d0bb
+o f2272feca477 f2272feca477
+o 884040d04955 228ad507e10a
+=0
+=1
+=2
++  #define tonemap_left tonemap_lottes // [tonemap_agx_punchy tonemap_agx tonemap_lottes tonemap_aces_fit tonemap_aces_full tonemap_hejl_burgess tonemap_tech tonemap_uncharted_2 tonemap_ozius tonemap_reinhard tonemap_reinhard_jodie]
++  #define tonemap_right tonemap_agx_punchy // [tonemap_agx_punchy tonemap_agx tonemap_lottes tonemap_aces_fit tonemap_aces_full tonemap_hejl_burgess tonemap_tech tonemap_uncharted_2 tonemap_ozius tonemap_reinhard tonemap_reinhard_jodie]
+=5
+=6
+=7
 @hunk 7 7
 o 1fc5f1f29f4c 1fc5f1f29f4c
 o da39a3ee5e6b da39a3ee5e6b
