@@ -310,6 +310,16 @@ The same changelog is shown in game: once after each new version, and in the new
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow
 - AgX Punchy is the default, Lottes and the others are still in Color Grading
 
+### Unbound GTNH patch 1.0.0
+- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it
+- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through
+- Microblocks and shapes keep their colours (no baked face shading)
+- PBR resource packs keep their glow on modded lamps
+- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen
+- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces
+- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default
+- Voxel reflections stay available in Photonics > Voxel Reflections (water and glass, or every smooth surface), they cost about a third of the frame rate
+
 ### Chroma Patch 1.1.0
 - GTNH: Photon Shaders v1.4 is supported, the 1.7.10 jar writes "Photon [OBS07-Chroma Patch]" next to photon_v1.4.zip
 - GTNH: Angelica font antialiasing is now turned off while the world is drawn (was only with a lower render resolution), so Nuclear Control panels and signs stay right in Photon. HUD and menus keep it
