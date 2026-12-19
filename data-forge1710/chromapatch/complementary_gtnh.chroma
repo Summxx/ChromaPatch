@@ -11,7 +11,7 @@ detect.contains=// Euphoria Patches 1.11.7
 detect.excludes=OBS07
 detect.excludes.in=shaders/block.properties,shaders/lib/misc/myFile.glsl
 output=Unbound GTNH [OBS07-Chroma Patch]
-changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: see-through block entities like Malisis forcefields stay see-through (they hid the traced light of what is behind)\n- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default\n- Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view\n- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
+changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: see-through block entities like Malisis forcefields stay see-through (they hid the traced light of what is behind)\n- With Photonics NH: about 50 fps where the old test pack ran at 33 with Reflection Mode on SSR Only (Cliffs of Greg, 1080p)\n- Reflection Mode in Photonics > Reflections, like Eclipse: SSR + Raytraced on every smooth surface by default, SSR + Raytraced on water and glass only, or SSR Only for the best frame rate, with a Show Reflection Source view\n- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
 @mod shaders/block.properties 21 - 96e2777609f44cf8d685989d80cf8f030aab728a
 @hunk 6 67
 o 70bfe93f97f5 70bfe93f97f5
@@ -1385,7 +1385,7 @@ o 236b2c747eac 236b2c747eac
 =1
 =2
 +// OBS07 patch: voxel reflections where screen space reflections miss
-+#define PHOTONICS_REFLECTIONS 0 //[0 1 2]
++#define PHOTONICS_REFLECTIONS 2 //[0 1 2]
 +#define PHOTONICS_REFLECTION_STEPS 48 //[32 48 64 96 128]
 +#define PHOTONICS_REFLECTION_LAMPS 4 //[0 2 4 8 16]
 +//#define PHOTONICS_REFLECTION_LAMP_SHADOW
