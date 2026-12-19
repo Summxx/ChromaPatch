@@ -10,7 +10,7 @@ detect.contains=Photon Shaders
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_US.lang,shaders/block.properties
 output=Photon [OBS07-Chroma Patch]
-changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)\n- Nether portals glow less so they keep their colour
+changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)\n- Nether portals glow less so they keep their colour\n- Carpenter's Blocks with a glowing glass cover (Managlass) no longer turn pink, you can see through them again
 @mod shaders/block.properties 11 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
 @hunk 6 160
 o d813caf9fef3 d813caf9fef3
@@ -561,7 +561,7 @@ o 569642b0f82e 569642b0f82e
 =93
 =94
 =95
-@hunk 3 8
+@hunk 3 13
 o 22c780bd792c 22c780bd792c
 o da39a3ee5e6b da39a3ee5e6b
 o 236b2c747eac 236b2c747eac
@@ -573,7 +573,12 @@ o 236b2c747eac 236b2c747eac
 +#if defined IS_ANGELICA
 +block.10120=malisisdoors:forcefieldDoor
 +#endif
-@props shaders/block.properties 52
++
++# Carpenters Blocks shapes (translucent covers get capped block light)
++#if defined IS_ANGELICA
++block.10110=CarpentersBlocks:blockCarpentersBlock CarpentersBlocks:blockCarpentersSlope CarpentersBlocks:blockCarpentersStairs CarpentersBlocks:blockCarpentersCollapsibleBlock CarpentersBlocks:blockCarpentersBarrier CarpentersBlocks:blockCarpentersGate CarpentersBlocks:blockCarpentersHatch CarpentersBlocks:blockCarpentersDoor CarpentersBlocks:blockCarpentersGarageDoor CarpentersBlocks:blockCarpentersLadder CarpentersBlocks:blockCarpentersButton CarpentersBlocks:blockCarpentersLever CarpentersBlocks:blockCarpentersPressurePlate CarpentersBlocks:blockCarpentersDaylightSensor CarpentersBlocks:blockCarpentersFlowerPot CarpentersBlocks:blockCarpentersBed CarpentersBlocks:blockCarpentersSafe
++#endif
+@props shaders/block.properties 54
 ins block.10002 tall_dry_grass GTNH_10002
 ins block.10005 - minecraft:leaves
 ins block.10005 bloomingnature:swamp_oak_leaves GTNH_10005
@@ -626,6 +631,8 @@ add block.10098 1
 |block.10099 = appliedenergistics2:tile.BlockController
 add block.10099 1
 |block.10120=malisisdoors:forcefieldDoor
+add block.10120 1
+|block.10110=CarpentersBlocks:blockCarpentersBlock CarpentersBlocks:blockCarpentersSlope CarpentersBlocks:blockCarpentersStairs CarpentersBlocks:blockCarpentersCollapsibleBlock CarpentersBlocks:blockCarpentersBarrier CarpentersBlocks:blockCarpentersGate CarpentersBlocks:blockCarpentersHatch CarpentersBlocks:blockCarpentersDoor CarpentersBlocks:blockCarpentersGarageDoor CarpentersBlocks:blockCarpentersLadder CarpentersBlocks:blockCarpentersButton CarpentersBlocks:blockCarpentersLever CarpentersBlocks:blockCarpentersPressurePlate CarpentersBlocks:blockCarpentersDaylightSensor CarpentersBlocks:blockCarpentersFlowerPot CarpentersBlocks:blockCarpentersBed CarpentersBlocks:blockCarpentersSafe
 @new shaders/image/lut/CREDITS.txt 7 1
 |Colour LUTs of the OBS07 patch.
 |
@@ -6144,7 +6151,7 @@ o f00438c22794 4f2f4dfdb2bd
 =4
 =5
 @mod shaders/program/gbuffers_all_solid.vsh 1 - 77ab26405517521c9715129bb94b37983930204e
-@hunk 6 18
+@hunk 6 21
 o c6238c7f41f5 b3f76b27f8ec
 o 24a021ccafe2 b6710390eb01
 o d9f5f35ff7d6 53f4f3213e71
@@ -6154,6 +6161,9 @@ o 0e5112edc393 0e5112edc393
 =0
 =1
 =2
++
++    // OBS07 patch: Carpenter's shapes keep the default material
++    if (material_mask == 110u) material_mask = 0u;
 +
 +    // OBS07 patch: microblocks bake face shading and AO in the vertex colour, keep only the AO
 +    if (material_mask == 97u) {
@@ -6210,7 +6220,7 @@ o 82cac525bfac 85a7e950d0a5
 =4
 =5
 @mod shaders/program/gbuffers_all_translucent.vsh 1 - 6e1f8f796ee0aba1de529c5ea03a6143ec787ada
-@hunk 6 12
+@hunk 6 18
 o aa73fb84c7b2 aa73fb84c7b2
 o e542d68a7ccb 502ce8bd68e3
 o da39a3ee5e6b da39a3ee5e6b
@@ -6223,6 +6233,12 @@ o ea72a7253faa 5c716a0b0888
 +    // OBS07 patch: glass microblocks bake face shading in the vertex colour too
 +    if (material_mask == 97u) {
 +        tint.rgb = gl_Color.rgb / max(max_of(gl_Color.rgb), 0.001);
++        material_mask = 0u;
++    }
++
++    // OBS07 patch: Carpenter's covers, strong block light there is mostly their own (managlass)
++    if (material_mask == 110u) {
++        light_levels.x = min(light_levels.x, 0.5);
 +        material_mask = 0u;
 +    }
 +

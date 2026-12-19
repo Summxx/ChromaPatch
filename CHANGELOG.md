@@ -11,12 +11,14 @@
 - Carpenter's slopes, gates, doors and other partial shapes let light through
 - Malisis forcefields are see-through (dithered, they were opaque)
 - Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics
+- Glowing glass covers on Carpenter's Blocks (Managlass) no longer light themselves white
 
 ## Photon GTNH patch 1.2.0
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow
 - AgX Punchy is the default, Lottes and the others are still in Color Grading
 - Malisis forcefields are see-through again (dithered, they were opaque)
 - Nether portals glow less so they keep their colour
+- Carpenter's Blocks with a glowing glass cover (Managlass) no longer turn pink, you can see through them again
 
 ## Unbound GTNH patch 1.0.0
 - New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it
