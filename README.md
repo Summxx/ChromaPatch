@@ -146,6 +146,7 @@ Missing glowing blocks, wrong colours, bugs or ideas: come tell us on [Discord](
 - Malisis forcefields are see-through (dithered, they were opaque)
 - Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics
 - Glowing glass covers on Carpenter's Blocks (Managlass) no longer light themselves white
+- With Photonics, glass, water and other see-through blocks show up in traced reflections (Translucents in Reflections, now on in every preset)
 
 ### Photon GTNH patch 1.2.0
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow
