@@ -960,7 +960,7 @@ o ec498c107822 ec498c107822
 +screen.PHOTONICS_REFLECTION_SETTINGS=Reflections
 +screen.PHOTONICS_REFLECTION_SETTINGS.comment=Screen space reflections, and Photonics traced reflections where the screen has nothing. §e[*]§r Tracing needs the Photonics lighting on.
 +option.PHOTONICS_REFLECTIONS=Reflection Mode
-+option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more.
++option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more. All Smooth also turns Block Reflection Quality to High.
 +value.PHOTONICS_REFLECTIONS.0=SSR Only
 +value.PHOTONICS_REFLECTIONS.1=SSR + Raytraced (Water and Glass)
 +value.PHOTONICS_REFLECTIONS.2=SSR + Raytraced (All Smooth)
@@ -991,7 +991,7 @@ add screen.PHOTONICS_REFLECTION_SETTINGS 1
 add screen.PHOTONICS_REFLECTION_SETTINGS.comment 1
 |option.PHOTONICS_REFLECTIONS=Reflection Mode
 add option.PHOTONICS_REFLECTIONS 1
-|option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more.
+|option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more. All Smooth also turns Block Reflection Quality to High.
 add option.PHOTONICS_REFLECTIONS.comment 1
 |value.PHOTONICS_REFLECTIONS.0=SSR Only
 add value.PHOTONICS_REFLECTIONS.0 1
@@ -1016,6 +1016,27 @@ add option.PHOTONICS_REFLECTION_LAMP_SHADOW.comment 1
 |option.PHOTONICS_REFLECTION_DEBUG=Show Reflection Source
 add option.PHOTONICS_REFLECTION_DEBUG 1
 |option.PHOTONICS_REFLECTION_DEBUG.comment=SSR + Raytraced modes, smooth surfaces only. Paints reflections: red = screen hit, green = traced hit, blue = sky or nothing.
+@mod shaders/lib/common.glsl 1 - a74a024c026a8c034ae89170bdd3dc2ab3b9e8ee
+@hunk 6 13
+o 265a55debaf3 3bc4c08ffb47
+o 2db6b22735f5 236b2c747eac
+o da39a3ee5e6b da39a3ee5e6b
+o 660becbc14cc b4f769c71887
+o fd8eb695b754 3dfc8ea77648
+o da39a3ee5e6b da39a3ee5e6b
+=0
+=1
+=2
++    // OBS07 patch: traced reflections on smooth blocks need the block reflections
++    #include "/lib/shaderSettings/photonics.glsl"
++    #if PHOTONICS_REFLECTIONS >= 2 && BLOCK_REFLECT_QUALITY < 3
++        #undef BLOCK_REFLECT_QUALITY
++        #define BLOCK_REFLECT_QUALITY 3
++    #endif
++
+=3
+=4
+=5
 @mod shaders/lib/lighting/mainLighting.glsl 1 - 31ff99e4ee65d86b38e5fc660d855fc1bcef0b25
 @hunk 8 11
 o bec6ab8a10be 8d0e0f2b108f
