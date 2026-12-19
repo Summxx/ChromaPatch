@@ -2373,14 +2373,14 @@ o a54d689d7e85 a54d689d7e85
 =1
 =2
 +#elif defined WEATHER && defined OPT_WEATHER_FAST
-+	// #68: colortex9 is the only target rain changes (colortex11 got vec4(0) = blend no-op, colortex2/7 were never written)
++	// Tipers patch: #68: colortex9 is the only target rain changes (colortex11 got vec4(0) = blend no-op, colortex2/7 were never written)
 +	/* RENDERTARGETS:9 */
 +#elif defined OPT_PARTICLE_FAST && !defined WEATHER && !defined BLOOMY_PARTICLES && !defined LINES
-+	// #135: particles only ever wrote vec4(0) to colortex9/11: with alpha 0 under this blend that leaves them unchanged
++	// Tipers patch: #135: particles only ever wrote vec4(0) to colortex9/11: with alpha 0 under this blend that leaves them unchanged
 +	/* RENDERTARGETS:2,7 */
 +	#define OUT_C7 gl_FragData[1]
 +#elif defined OPT_PARTICLE_FAST && !defined WEATHER && !defined BLOOMY_PARTICLES && defined LINES
-+	// #135: lines keep colortex11 (blend.gbuffers_basic.colortex11 = off makes that zero write real), drop the no-op colortex9
++	// Tipers patch: #135: lines keep colortex11 (blend.gbuffers_basic.colortex11 = off makes that zero write real), drop the no-op colortex9
 +	/* RENDERTARGETS:2,11,7 */
 +	#define OUT_C11 gl_FragData[1]
 +	#define OUT_C7 gl_FragData[2]
@@ -2411,7 +2411,7 @@ o 1d8e8f2adb80 53c96d32a5fb
 =1
 =2
 +#if defined WEATHER && defined OPT_WEATHER_FAST
-+	// #68: under blend SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE_MINUS_DST_ALPHA ONE a zero-alpha fragment leaves rgb and alpha
++	// Tipers patch: #68: under blend SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE_MINUS_DST_ALPHA ONE a zero-alpha fragment leaves rgb and alpha
 +	// unchanged (rain.depth = false, alphaTest off), so drop it before any position or lighting work. Exact.
 +	vec4 TEXTURE = texture(gtexture, lmtexcoord.xy)*color;
 +	if (TEXTURE.a == 0.0) { discard; return; }
@@ -2487,7 +2487,7 @@ o 86f839ed20d0 55365d5b08de
 =2
 +
 +	#ifdef PARTICLE_EARLY_ALPHA
-+		// #135: gl_FragData[0].a ends as TEXTURE.a on this path, so run Angelica's end-of-main alpha test
++		// Tipers patch: #135: gl_FragData[0].a ends as TEXTURE.a on this path, so run Angelica's end-of-main alpha test
 +		// before the shadow/cloud/LPV lighting instead of after it. Exact.
 +		if (!iris_alphaTestPass(TEXTURE.a)) discard;
 +	#endif
@@ -3510,7 +3510,7 @@ o a54d689d7e85 a54d689d7e85
 =1
 =2
 +#ifdef DEAD_CTEX14
-+	// #69: colortex14 is overwritten by composite.fsh before anyone reads it
++	// Tipers patch: #69: colortex14 is overwritten by composite.fsh before anyone reads it
 +	/* RENDERTARGETS:2,7,11 */
 +#else
 +	/* RENDERTARGETS:2,7,11,14 */
@@ -3596,7 +3596,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =1
 =2
 +	#if defined OPT_TRANSLUCENT_TRIM && !defined HAND && !defined VANILLA_LIKE_WATER
-+		// #91: water replaces NormalTex with its wave normal below, so skip the atlas fetch for it
++		// Tipers patch: #91: water replaces NormalTex with its wave normal below, so skip the atlas fetch for it
 +		// (isWater is per-triangle, so the branch is quad-uniform and the implicit derivatives stay valid)
 +		vec3 NormalTex = vec3(0.0);
 +		if (!isWater) {
@@ -3976,7 +3976,7 @@ o ecc5def53635 a85e6054c3a8
 +                optOrderedIntToFloat(shadowCullMaxInt.y),
 +                optOrderedIntToFloat(shadowCullMaxInt.z)
 +            );
-+            // Always include camera origin (0,0,0) so full view rays (volumetric fog/godrays) stay covered
++            // Tipers patch: Always include camera origin (0,0,0) so full view rays (volumetric fog/godrays) stay covered
 +            bMin = min(bMin, vec3(0.0));
 +            bMax = max(bMax, vec3(0.0));
 +            vec3 camDelta = cameraPosition - shadowCullCamPos.xyz;
@@ -4022,7 +4022,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =2
 +
 +        #if OBS07_PERF_MODE > 0
-+        // #45: compute active light direction & snapped projected world-XZ origin for baked 2D cloud shadow map
++        // Tipers patch: #45: compute active light direction & snapped projected world-XZ origin for baked 2D cloud shadow map
 +        {
 +            #ifdef SMOOTH_SUN_ROTATION
 +                vec3 csSunDir = WsunVecSmooth;
@@ -4152,7 +4152,7 @@ o da39a3ee5e6b da39a3ee5e6b
 |            if (needLpvClear) {
 |                ivec3 absD = abs(camDelta);
 |                if (max(absD.x, max(absD.y, absD.z)) >= 16) {
-|                    // Initial frame or teleport: clear entire toroidal imgLpv1 + reset brick state
+|                    // Tipers patch: Initial frame or teleport: clear entire toroidal imgLpv1 + reset brick state
 |                    for (int y = 0; y < vSize; y++) {
 |                        imageStore(imgLpv1, ivec3(ab.x, y, ab.y), vec4(0.0));
 |                    }
@@ -4247,7 +4247,7 @@ o d5c1147699f8 6decf6540790
 =1
 =2
 +#ifdef DEAD_CTEX14
-+	// #69: colortex14 is dead (see settings.glsl), keep only the blocker data and the rain/depth target
++	// Tipers patch: #69: colortex14 is dead (see settings.glsl), keep only the blocker data and the rain/depth target
 +	/* RENDERTARGETS:3,9 */
 +	#define COMP_OUT9 gl_FragData[1]
 +#else
@@ -6892,7 +6892,7 @@ o 521c9700a169 87b8b38b24bf
 |	vec2 clampedRes = max(vec2(viewWidth, viewHeight), vec2(1920.0, 1080.0));
 |	vec2 resScale = vec2(1920.0, 1080.0) / clampedRes;
 |
-|	// Exact bloomTileUV where texture_bicubic(colortex3, bloomTileUV/2) peaks on texel gid (p_c3 = gid + 1.0)
+|	// Tipers patch: Exact bloomTileUV where texture_bicubic(colortex3, bloomTileUV/2) peaks on texel gid (p_c3 = gid + 1.0)
 |	vec2 bloomTileUV = (vec2(gid) + 1.0) * 2.0 * texelSize;
 |
 |	ivec2 c3Max = textureSize(colortex3, 0) - ivec2(1);
@@ -7461,7 +7461,7 @@ o d29583deed9f d29583deed9f
 +		}
 +	}
 +
-+	// Disocclusion / init fallback: pull from this 2x2 block's freshly marched activeSub pixel (or adjacent blocks)
++	// Tipers patch: Disocclusion / init fallback: pull from this 2x2 block's freshly marched activeSub pixel (or adjacent blocks)
 +	if (clouds.a < 0.0) {
 +		ivec2 act = clamp((clampedCoord & ~ivec2(1)) + activeOff, ivec2(0), imgSize - ivec2(1));
 +		clouds = opt11_loadWriteHist(act, writeB);
@@ -7590,7 +7590,7 @@ o da5ecba38153 7b9eecc439cc
 =1
 =2
 +		#ifdef DEAD_CTEX14
-+			// #69: composite.fsh always wrote 0 here at these settings (PACK_MAP bug 1), so read the constant
++			// Tipers patch: #69: composite.fsh always wrote 0 here at these settings (PACK_MAP bug 1), so read the constant
 +			vec2 lightmap = vec2(0.0);
 +		#else
 +			vec2 lightmap = decodeVec2(texelFetch(colortex14,texcoord,0).z);
@@ -7780,7 +7780,7 @@ o da39a3ee5e6b da39a3ee5e6b
 |
 |	vec3 viewPos0 = toScreenSpace_DH(tc / RENDER_SCALE, z1, DH_z1);
 |
-|	// Fast early-out check matching volumetricClouds.glsl exactly (writes sentinel a=-1 for terrain/downward rays)
+|	// Tipers patch: Fast early-out check matching volumetricClouds.glsl exactly (writes sentinel a=-1 for terrain/downward rays)
 |	float minCloudY = 1e9;
 |	#ifdef CloudLayer0
 |		#ifdef AETHER_FLAG
@@ -8106,7 +8106,7 @@ o 835c816dd586 bf3d38615c33
 +    }
 +  }
 +
-+  // All 4 VL corners disagree with pixel depth (thin geometry / silhouette): pick nearest-depth VL tap
++  // Tipers patch: All 4 VL corners disagree with pixel depth (thin geometry / silhouette): pick nearest-depth VL tap
 +  int best = 0;
 +  float bestD = diff.x;
 +  if (diff.y < bestD) { bestD = diff.y; best = 1; }
@@ -8538,7 +8538,7 @@ o 7061910c1dd1 7061910c1dd1
 =4
 +#endif
 +#ifdef DEAD_SHADOWCOLOR
-+// #69: shadowcolor0/1 are only read under TRANSLUCENT_COLORED_SHADOWS (and the shadow-map debug view)
++// Tipers patch: #69: shadowcolor0/1 are only read under TRANSLUCENT_COLORED_SHADOWS (and the shadow-map debug view)
 +const bool shadowcolor0Clear = false;
 +const bool shadowcolor1Clear = false;
 +#endif
@@ -8983,7 +8983,7 @@ o 2d78d32382d1 aa27a486e8ab
 =0
 =1
 =2
-+// #74: with manual exposure and no DOF, the blue-luma half (avgL2SSBO) and the centre depth (rodExposureDepthSSBO.y) have no reader
++// Tipers patch: #74: with manual exposure and no DOF, the blue-luma half (avgL2SSBO) and the centre depth (rodExposureDepthSSBO.y) have no reader
 +#if defined OPT_DEFERRED_EXPOSURE_TRIM && !defined AUTO_EXPOSURE && DOF_QUALITY < 0
 +	#define EXPOSURE_LUMA_ONLY
 +#endif
@@ -9693,7 +9693,7 @@ o 4f52159d8358 8e00b555d572
 +    #endif
 +
 +    #ifdef LPV_USE_FAST_ENCODE
-+        // SoA float[3] guarantees 12 B/voxel (no vec4 padding), 0 bank conflicts, drops dead .a sky channel
++        // Tipers patch: SoA float[3] guarantees 12 B/voxel (no vec4 padding), 0 bank conflicts, drops dead .a sky channel
 +        shared float lpvSharedR[LPV_TILE_SIZE];
 +        shared float lpvSharedG[LPV_TILE_SIZE];
 +        shared float lpvSharedB[LPV_TILE_SIZE];
@@ -9708,7 +9708,7 @@ o 4f52159d8358 8e00b555d572
 +    #endif
 +
 +    #ifdef LPV_USE_UNPACK_ONCE
-+        // bits 0..5: pre-swapped 6-bit face mixMask; bit 16: glowOpaque (0x10000u)
++        // Tipers patch: bits 0..5: pre-swapped 6-bit face mixMask; bit 16: glowOpaque (0x10000u)
 +        shared uint voxelFlagsShared[LPV_TILE_SIZE];
 +    #else
 +        shared uint voxelSharedData[LPV_TILE_SIZE];
@@ -10272,12 +10272,12 @@ o c2b7df6201fd c2b7df6201fd
 +        ivec3 passiveCoord = wgBase + ivec3(px, ty, tz);
 +        ivec3 activeCoord  = wgBase + ivec3(ax, ty, tz);
 +
-+        // 1A: 256 core passive cells (1 per thread) + L1-hot prefetch of adjacent active voxel mask
++        // Tipers patch: 1A: 256 core passive cells (1 per thread) + L1-hot prefetch of adjacent active voxel mask
 +        uint pBlockId = DecodeVoxelBlockRaw(UnpackVoxelEpoch(FETCH_VOXEL_RAW(passiveCoord)));
 +        uint blockId  = DecodeVoxelBlockRaw(UnpackVoxelEpoch(FETCH_VOXEL_RAW(activeCoord)));
 +
 +        #ifdef LPV_USE_CONVERGENCE_SKIP
-+            // Parity-invariant 64-bit hash over all 512 core voxels: skip converged lit bricks when mask & 7-brick neighborhood are clean
++            // Tipers patch: Parity-invariant 64-bit hash over all 512 core voxels: skip converged lit bricks when mask & 7-brick neighborhood are clean
 +            uint evenId = (activeXBit == 0) ? blockId : pBlockId;
 +            uint oddId  = (activeXBit == 0) ? pBlockId : blockId;
 +            uint mh0 = (evenId * 0x9E3779B1u) ^ (t * 0x85EBCA6Bu);
@@ -10356,7 +10356,7 @@ o c2b7df6201fd c2b7df6201fd
 +        }
 +        voxelFlagsShared[t] = pFlags;
 +
-+        // 1B: 192 face-halo passive cells (warps 0..5 load 1 face/warp; warps 6..7 skip uniformly)
++        // Tipers patch: 1B: 192 face-halo passive cells (warps 0..5 load 1 face/warp; warps 6..7 skip uniformly)
 +        if (t < 192u) {
 +            uint face = t >> 5u;
 +            int lane = int(t & 31u);
@@ -10400,7 +10400,7 @@ o c2b7df6201fd c2b7df6201fd
 =15
 =16
 =17
-+        // 2: Update all 256 active core cells (100% SIMD lane occupancy)
++        // Tipers patch: 2: Update all 256 active core cells (100% SIMD lane occupancy)
 +        #ifdef LPV_USE_BRICK_SKIP
 +            vec3 outEnc = vec3(0.0);
 +            if (blockId != 1u) {
@@ -10443,7 +10443,7 @@ o c2b7df6201fd c2b7df6201fd
 +                #endif
 +
 +                if (!skipActive) {
-+                    // Block light diffusion across the active-window seam (winCoord 0 <-> 255)
++                    // Tipers patch: Block light diffusion across the active-window seam (winCoord 0 <-> 255)
 +                    ivec3 aWin = (activeCoord - winMin) & lpvMask;
 +                    if (aWin.x == 0)        mixMask &= ~1u;
 +                    if (aWin.x == lpvMask)  mixMask &= ~2u;
@@ -10565,7 +10565,7 @@ o c2b7df6201fd c2b7df6201fd
 =48
 =49
 +        #ifdef OPT_LPV_TOROIDAL
-+            // Block light diffusion across the active-window seam (winCoord 0 <-> 255)
++            // Tipers patch: Block light diffusion across the active-window seam (winCoord 0 <-> 255)
 +            ivec3 aWin = (activeCoord - winMin) & lpvMask;
 +            if (aWin.x == 0)        mixMask &= ~1u;
 +            if (aWin.x == lpvMask)  mixMask &= ~2u;
@@ -10620,7 +10620,7 @@ o c2b7df6201fd c2b7df6201fd
 +            ivec3 imgCoord = wgBase + loc;
 +            uint t = gl_LocalInvocationIndex;
 +
-+            // Core cell: thread t owns gl_LocalInvocationID directly
++            // Tipers patch: Core cell: thread t owns gl_LocalInvocationID directly
 +            #ifdef OPT_LPV_UNPACK_ONCE
 +                uint coreBlockId = DecodeVoxelBlockRaw(UnpackVoxelEpoch(imageLoad(imgVoxelMask, imgCoord).r));
 +                uvec2 coreBlockData;
@@ -10631,7 +10631,7 @@ o c2b7df6201fd c2b7df6201fd
 +                PopulateSharedAt(imgCoordOffset, imgCoord, t);
 +            #endif
 +
-+            // 6 face halos (6 * 64 = 384 cells; warps 0..11 load warp-uniformly, warps 12..15 skip)
++            // Tipers patch: 6 face halos (6 * 64 = 384 cells; warps 0..11 load warp-uniformly, warps 12..15 skip)
 +            if (t < 384u) {
 +                uint face = t >> 6u;
 +                int a = int(t & 7u);
@@ -10812,7 +10812,7 @@ o c2b7df6201fd c2b7df6201fd
 +            #endif
 +        }
 +
-+        // Convert back to encoded log-V RGB space
++        // Tipers patch: Convert back to encoded log-V RGB space
 +        #ifdef OPT_LPV_FAST_ENCODE
 +            vec4 storeValue = vec4(EncodeLpvRgb(lightValue), 0.0);
 +        #else
@@ -10840,7 +10840,7 @@ o c2b7df6201fd c2b7df6201fd
 =2
 +
 +	#if defined OPT_SKY_CLIP && !(RESOURCEPACK_SKY == 1 || RESOURCEPACK_SKY == 2)
-+		// #100: skybasic.fsh discards every fragment at these settings (sky, stars, Angelica horizon),
++		// Tipers patch: #100: skybasic.fsh discards every fragment at these settings (sky, stars, Angelica horizon),
 +		// so put every vertex outside the clip volume: the primitives are culled before raster. Exact.
 +		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 +	#endif
@@ -10856,7 +10856,7 @@ o c2b7df6201fd c2b7df6201fd
 =2
 +
 +	#if defined OPT_SKY_CLIP && RESOURCEPACK_SKY == 0
-+		// #100: skytextured.fsh discards every fragment (sun, moon, skybox) at these settings,
++		// Tipers patch: #100: skytextured.fsh discards every fragment (sun, moon, skybox) at these settings,
 +		// so put every vertex outside the clip volume: the primitives are culled before raster. Exact.
 +		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 +	#endif
@@ -12088,7 +12088,7 @@ o c2b7df6201fd c2b7df6201fd
 +        if (all(greaterThan(uv, vec3(edgeLo))) && all(lessThan(uv, vec3(edgeHi)))) {
 +            lpvSample.rgb = textureLod(texLpv1, uv, 0.0).rgb;
 +        } else {
-+            // Angelica hardcodes GL_CLAMP_TO_EDGE on custom 3D images: non-unrolled loop avoids composite1 reg cliff
++            // Tipers patch: Angelica hardcodes GL_CLAMP_TO_EDGE on custom 3D images: non-unrolled loop avoids composite1 reg cliff
 +            vec3 f = uv * fSize - 0.5;
 +            ivec3 i0 = ivec3(floor(f));
 +            vec3 w = f - vec3(i0);
@@ -12114,7 +12114,7 @@ o c2b7df6201fd c2b7df6201fd
 +    #endif
 =8
 +    #ifdef OPT_COMP1_ALU
-+        // Exact equivalent of RgbToHsv -> hsv.z = curve(v) * 15 -> HsvToRgb -> clamp(/15, 0, 1)
++        // Tipers patch: Exact equivalent of RgbToHsv -> hsv.z = curve(v) * 15 -> HsvToRgb -> clamp(/15, 0, 1)
 +        float v = max(max(lpvSample.r, lpvSample.g), lpvSample.b);
 +        #if defined VANILLA_LIGHTMAP_MASK
 +            float scale = v > 0.0 ? inversesqrt(v) : 0.0;
@@ -13108,226 +13108,226 @@ o 236b2c747eac 236b2c747eac
 +#define OBS07_PERF_MODE 0 // [0 1 2]
 +#if OBS07_PERF_MODE > 0
 +
-+// ---- Optimizations (Lane A: composite1 / deferred lighting)
++// Tipers patch: ---- Optimizations (Lane A: composite1 / deferred lighting)
 +// #44: skip sun PCF + contact + cloud shadows where sun cannot land
 +#define OPT_COMP1_SUN_SKIP
 +#ifdef OPT_COMP1_SUN_SKIP
 +#endif
-+// #58: skip composite.fsh unpack on sky and VPS blocker search on dark/sun-averted pixels
++// Tipers patch: #58: skip composite.fsh unpack on sky and VPS blocker search on dark/sun-averted pixels
 +#define OPT_BLOCKER_SKIP
 +#ifdef OPT_BLOCKER_SKIP
 +#endif
-+// #53: gate Obs07RainReaches, applyPuddles, snowTexR, ripples, and snow fetches on rain/skylight/mask
++// Tipers patch: #53: gate Obs07RainReaches, applyPuddles, snowTexR, ripples, and snow fetches on rain/skylight/mask
 +#define OPT_RAIN_GATES
 +#ifdef OPT_RAIN_GATES
 +#endif
-+// #46: precompute 2D top-blocker rain roof height map once/frame in shadowcomp.csh
++// Tipers patch: #46: precompute 2D top-blocker rain roof height map once/frame in shadowcomp.csh
 +#define OPT_RAIN_ROOF_MAP
 +#ifdef OPT_RAIN_ROOF_MAP
 +#endif
-+// #54: defer reflection basis/Fresnel into vis<1, skip unused skyCloudsFromTex and zero GGX terms
++// Tipers patch: #54: defer reflection basis/Fresnel into vis<1, skip unused skyCloudsFromTex and zero GGX terms
 +#define OPT_DEAD_SPECULAR
 +#ifdef OPT_DEAD_SPECULAR
 +#endif
-+// #55: range-test GetHandLight before falloff/sRGB and gate SSRT_Handlight_Shadows on lit pixels
++// Tipers patch: #55: range-test GetHandLight before falloff/sRGB and gate SSRT_Handlight_Shadows on lit pixels
 +#define OPT_HANDLIGHT_RANGE
 +#ifdef OPT_HANDLIGHT_RANGE
 +#endif
-+// #57: exact ALU savings (LPV HSV collapse, incremental CleanSample rotation, SSS early return, integer pows)
++// Tipers patch: #57: exact ALU savings (LPV HSV collapse, incremental CleanSample rotation, SSS early return, integer pows)
 +#define OPT_COMP1_ALU
 +#ifdef OPT_COMP1_ALU
 +#endif
-+// #8: skip 13-tap shadow PCF via VPS blocker ratio and lazy shadowtex1/shadowcolor0 fetches
++// Tipers patch: #8: skip 13-tap shadow PCF via VPS blocker ratio and lazy shadowtex1/shadowcolor0 fetches
 +#define OPT_PCF_EARLY_OUT
 +#ifdef OPT_PCF_EARLY_OUT
 +#endif
-+// #8 (look-risk, Tipers approved): fix CleanSample += offsetS random walk to centered base + offsetS
++// Tipers patch: #8 (look-risk, Tipers approved): fix CleanSample += offsetS random walk to centered base + offsetS
 +#if OBS07_PERF_MODE == 2
 +#define OPT_PCF_FIX_WALK
 +#endif
 +#ifdef OPT_PCF_FIX_WALK
 +#endif
-+// #9: early-out sky pixels before G-buffer unpack and guard daytime stars + off-disc REALMOON
++// Tipers patch: #9: early-out sky pixels before G-buffer unpack and guard daytime stars + off-disc REALMOON
 +#define OPT_COMP1_SKY_EARLY_OUT
 +#ifdef OPT_COMP1_SKY_EARLY_OUT
 +#endif
-+// #52a: exact SSR inner-loop optimization (FMA bias, incremental quarter-res coords, duplicate-texel cache)
++// Tipers patch: #52a: exact SSR inner-loop optimization (FMA bias, incremental quarter-res coords, duplicate-texel cache)
 +#define OPT_SSR_FAST_MARCH
 +#ifdef OPT_SSR_FAST_MARCH
 +#endif
-+// #52b: store quarter-res raw depth in 0.25x R32F image to replace colortex4.a + sqrt + invLinZ in SSR
++// Tipers patch: #52b: store quarter-res raw depth in 0.25x R32F image to replace colortex4.a + sqrt + invLinZ in SSR
 +#define OPT_COMPACT_SSR_DEPTH
 +#ifdef OPT_COMPACT_SSR_DEPTH
 +#endif
 +
-+// ---- Optimizations (Lane B1: composite20 / floodfill)
++// Tipers patch: ---- Optimizations (Lane B1: composite20 / floodfill)
 +// #67: load only core + 6 faces (896 cells) of 10^3 shared tile with contiguous indexing
 +#define OPT_LPV_HALO_FACES
 +#ifdef OPT_LPV_HALO_FACES
 +#endif
-+// #3: unpack imgBlockData once into shared flags, keep core data in regs, skip opaque LPV loads and dead srgbToLinear
++// Tipers patch: #3: unpack imgBlockData once into shared flags, keep core data in regs, skip opaque LPV loads and dead srgbToLinear
 +#define OPT_LPV_UNPACK_ONCE
 +#ifdef OPT_LPV_UNPACK_ONCE
 +#endif
-+// #4: exact HSV collapse + zero-skip exp2/log2 + drop dead sky-light alpha channel (SoA vec3 shared tile)
++// Tipers patch: #4: exact HSV collapse + zero-skip exp2/log2 + drop dead sky-light alpha channel (SoA vec3 shared tile)
 +#define OPT_LPV_FAST_ENCODE
 +#ifdef OPT_LPV_FAST_ENCODE
 +#endif
-+// #21: world-aligned red-black checkerboard update (256 threads/brick, in-place on static frames, implicit wall bounce)
++// Tipers patch: #21: world-aligned red-black checkerboard update (256 threads/brick, in-place on static frames, implicit wall bounce)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_REDBLACK
 +#endif
 +#ifdef OPT_LPV_REDBLACK
 +#endif
 +
-+// ---- Optimizations (Lane B2: composite20 floodfill architecture & voxel mask clear)
++// Tipers patch: ---- Optimizations (Lane B2: composite20 floodfill architecture & voxel mask clear)
 +// #23: epoch-tagged R32UI imgVoxelMask (eliminates 64 MiB per-frame clear_images; clears only on 2047-frame wrap)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_EPOCH_MASK
 +#endif
 +#ifdef OPT_LPV_EPOCH_MASK
 +#endif
-+// #24: world-space toroidal imgLpv1 + imgVoxelMask (eliminates movement ping-pong shift & imgLpv2; locks bricks to world coords)
++// Tipers patch: #24: world-space toroidal imgLpv1 + imgVoxelMask (eliminates movement ping-pong shift & imgLpv2; locks bricks to world coords)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_TOROIDAL
 +#endif
 +#ifdef OPT_LPV_TOROIDAL
 +#endif
-+// #5: skip dark 8^3 bricks via L1 hasLight bitset + emitter-brick epoch and skip unchanged imgLpv1 stores
++// Tipers patch: #5: skip dark 8^3 bricks via L1 hasLight bitset + emitter-brick epoch and skip unchanged imgLpv1 stores
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_BRICK_SKIP
 +#endif
 +#ifdef OPT_LPV_BRICK_SKIP
 +#endif
-+// #5b: compact active 8^3 bricks in composite19 (128 groups) + persistent 512-group loop in composite20 (64x fewer launches)
++// Tipers patch: #5b: compact active 8^3 bricks in composite19 (128 groups) + persistent 512-group loop in composite20 (64x fewer launches)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_WORKLIST
 +#endif
 +#ifdef OPT_LPV_WORKLIST
 +#endif
-+// #26: read imgVoxelMask, imgLpv1, and imgBlockData via read-only texelFetch texture cache + 1-load X-row brick bitmask
++// Tipers patch: #26: read imgVoxelMask, imgLpv1, and imgBlockData via read-only texelFetch texture cache + 1-load X-row brick bitmask
 +#if OBS07_PERF_MODE == 2
 +#define OPT_LPV_TEXELFETCH
 +#endif
 +#ifdef OPT_LPV_TEXELFETCH
 +#endif
 +
-+// ---- Optimizations (Lane C: geometry passes - shadow, voxel write, terrain G-buffer)
++// Tipers patch: ---- Optimizations (Lane C: geometry passes - shadow, voxel write, terrain G-buffer)
 +// #48: reject lightning in shadow VS, constant solid shadow colour, skip unused RGB fetch, blend.shadow off
 +#if OBS07_PERF_MODE == 2
 +#define OPT_SHADOW_FAST_FRAG
 +#endif
 +#ifdef OPT_SHADOW_FAST_FRAG
 +#endif
-+// #41: split shadow_solid (depth-only, no discard/texture/colour) and shadow_cutout (1-fetch alpha test, no colour)
++// Tipers patch: #41: split shadow_solid (depth-only, no discard/texture/colour) and shadow_cutout (1-fetch alpha test, no colour)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_SHADOW_SPLIT
 +#endif
 +#ifdef OPT_SHADOW_SPLIT
 +#endif
-+// #25: voxel bounds test before texture/glow work and lazy gtexture alpha gather in GlowPackLight
++// Tipers patch: #25: voxel bounds test before texture/glow work and lazy gtexture alpha gather in GlowPackLight
 +#define OPT_VOXEL_BOUNDS_FIRST
 +#ifdef OPT_VOXEL_BOUNDS_FIRST
 +#endif
-+// #2: run PopulateShadowVoxel once per terrain quad via gl_VertexID & 3 instead of 4x per vertex
++// Tipers patch: #2: run PopulateShadowVoxel once per terrain quad via gl_VertexID & 3 instead of 4x per vertex
 +#if OBS07_PERF_MODE == 2
 +#define OPT_VOXEL_ONCE_PER_QUAD
 +#endif
 +#ifdef OPT_VOXEL_ONCE_PER_QUAD
 +#endif
-+// #47: drop pass-through gbuffers_terrain.gsh on solid terrain via dedicated gbuffers_terrain_solid when shader grass is off
++// Tipers patch: #47: drop pass-through gbuffers_terrain.gsh on solid terrain via dedicated gbuffers_terrain_solid when shader grass is off
 +#if OBS07_PERF_MODE == 2
 +#define OPT_DROP_TERRAIN_GS
 +#endif
 +#ifdef OPT_DROP_TERRAIN_GS
 +#endif
-+// #1: strip discard and enforce early_fragment_tests on gbuffers_terrain_solid for hardware Early-Z
++// Tipers patch: #1: strip discard and enforce early_fragment_tests on gbuffers_terrain_solid for hardware Early-Z
 +#if OBS07_PERF_MODE == 2
 +#define OPT_TERRAIN_SOLID_NODISCARD
 +#endif
 +#ifdef OPT_TERRAIN_SOLID_NODISCARD
 +#endif
-+// #1b: hoist terrain blockID material tables and world-space TBN to VS, guard dead getEmission and lazy worldpos
++// Tipers patch: #1b: hoist terrain blockID material tables and world-space TBN to VS, guard dead getEmission and lazy worldpos
 +#define OPT_TERRAIN_FAST_ALU
 +#ifdef OPT_TERRAIN_FAST_ALU
 +#endif
-+// #1c: early transparent discard, skip dead GetCloudShadow/ComputeShadowMap and duplicate viewToWorld in translucents
++// Tipers patch: #1c: early transparent discard, skip dead GetCloudShadow/ComputeShadowMap and duplicate viewToWorld in translucents
 +#define OPT_TRANSLUCENT_FAST
 +#ifdef OPT_TRANSLUCENT_FAST
 +#endif
-+// #41b: clip shadow_solid/shadow_cutout triangles outside previous-frame visible light-space bounds (after LPV voxel write)
++// Tipers patch: #41b: clip shadow_solid/shadow_cutout triangles outside previous-frame visible light-space bounds (after LPV voxel write)
 +#if OBS07_PERF_MODE == 2
 +#define OPT_SHADOW_RECEIVER_CULL
 +#endif
 +#ifdef OPT_SHADOW_RECEIVER_CULL
 +#endif
 +
-+// ---- Optimizations (Lane D: post chain & volumetrics)
++// Tipers patch: ---- Optimizations (Lane D: post chain & volumetrics)
 +// #64: skip dead composite11 colortex5 genMipmap when DOF is disabled
 +#define OPT_SKIP_DEAD_DOF_MIPMAP
 +#ifdef OPT_SKIP_DEAD_DOF_MIPMAP
 +#endif
-+// #65: disable composite12 when sharpening and chromatic aberration are off, running point color ops in composite11
++// Tipers patch: #65: disable composite12 when sharpening and chromatic aberration are off, running point color ops in composite11
 +#if OBS07_PERF_MODE == 2
 +#define OPT_SKIP_IDENTITY_COMP12
 +#endif
 +#ifdef OPT_SKIP_IDENTITY_COMP12
 +#endif
-+// #66: eliminate overlapping bloom tile overwrites in composite9 and skip out-of-bounds taps in composite9/10
++// Tipers patch: #66: eliminate overlapping bloom tile overwrites in composite9 and skip out-of-bounds taps in composite9/10
 +#define OPT_BLOOM_NO_OVERLAP
 +#ifdef OPT_BLOOM_NO_OVERLAP
 +#endif
-+// #59: early-return fog march in caves/roofed factories, gate GetCloudShadow on sh>0, skip dead fog erosion & loop pows
++// Tipers patch: #59: early-return fog march in caves/roofed factories, gate GetCloudShadow on sh>0, skip dead fog erosion & loop pows
 +#define OPT_FOG_CAVE_EARLY_OUT
 +#ifdef OPT_FOG_CAVE_EARLY_OUT
 +#endif
-+// #63: tight VL viewport margin, cloud early returns & per-layer hoists, single-fetch opaque refraction & lazy borderFog/rain
++// Tipers patch: #63: tight VL viewport margin, cloud early returns & per-layer hoists, single-fetch opaque refraction & lazy borderFog/rain
 +#define OPT_VL_CLOUD_SMALL_WINS
 +#ifdef OPT_VL_CLOUD_SMALL_WINS
 +#endif
-+// #60: depth-first VL upsample (mutually exclusive edge vs temporal branch) + scalar textureGather for opaque colortex13.a
++// Tipers patch: #60: depth-first VL upsample (mutually exclusive edge vs temporal branch) + scalar textureGather for opaque colortex13.a
 +#define OPT_VL_UPSAMPLE_ORDER
 +#ifdef OPT_VL_UPSAMPLE_ORDER
 +#endif
-+// #50: compute-amortized 2x2 sky+cloud LUT in dedicated 514x258 RGBA16F image (prepare3_a + prepare4_a), disabling full-res prepare4.fsh
++// Tipers patch: #50: compute-amortized 2x2 sky+cloud LUT in dedicated 514x258 RGBA16F image (prepare3_a + prepare4_a), disabling full-res prepare4.fsh
 +#if OBS07_PERF_MODE == 2
 +#define OPT_PREPARE4_AMORTIZED_COMPUTE
 +#endif
 +#ifdef OPT_PREPARE4_AMORTIZED_COMPUTE
 +#endif
-+// #45: bake 256x256 2D projected cloud shadow map once per frame in begin2.csh for composite1, VL fog, translucents & particles
++// Tipers patch: #45: bake 256x256 2D projected cloud shadow map once per frame in begin2.csh for composite1, VL fog, translucents & particles
 +#define OPT_BAKED_CLOUD_SHADOWS
 +#ifdef OPT_BAKED_CLOUD_SHADOWS
 +#endif
-+// #61: accumulate VL temporal history at VL res (composite4_a.csh, 2x 0.26x RGBA16F ping-pong) + 2x2 joint bilateral upsample (drops 59 MB colortex10)
++// Tipers patch: #61: accumulate VL temporal history at VL res (composite4_a.csh, 2x 0.26x RGBA16F ping-pong) + 2x2 joint bilateral upsample (drops 59 MB colortex10)
 +//#define OPT_VL_RES_TEMPORAL // OFF here: history is sized for VL_RENDER_SCALE 0.25, Chroma default 0.5 gives vertical streaks
 +#ifdef OPT_VL_RES_TEMPORAL
 +#endif
-+// #13a: pre-combine 7 bloom tiles at 960x540 in composite11_a.csh (reduces composite11/final from 28 fetches/px to 4-5 fetches/px)
++// Tipers patch: #13a: pre-combine 7 bloom tiles at 960x540 in composite11_a.csh (reduces composite11/final from 28 fetches/px to 4-5 fetches/px)
 +#define OPT_BLOOM_PRECOMBINE
 +#ifdef OPT_BLOOM_PRECOMBINE
 +#endif
-+// #13b: fuse composite11 bloom+tonemap into final.fsh (drops full-res colortex7 write+read) and uniform-guard gameplay effects & blueNoise
++// Tipers patch: #13b: fuse composite11 bloom+tonemap into final.fsh (drops full-res colortex7 write+read) and uniform-guard gameplay effects & blueNoise
 +#if OBS07_PERF_MODE == 2
 +#define OPT_FUSE_POST_FINAL
 +#endif
 +#ifdef OPT_FUSE_POST_FINAL
 +#endif
-+// #39: vertex-precomputed TAA reprojection matrix, depth-gated hand check (skips colortex1+depthtex1 on 95% px), texelFetch 3x3 & exact zero-subpixel Catmull-Rom shortcut
++// Tipers patch: #39: vertex-precomputed TAA reprojection matrix, depth-gated hand check (skips colortex1+depthtex1 on 95% px), texelFetch 3x3 & exact zero-subpixel Catmull-Rom shortcut
 +#define OPT_TAA_FAST
 +#ifdef OPT_TAA_FAST
 +#endif
-+// #11: Nubis3 2x2 Bayer checkerboard volumetric cloud marching in half-VL compute (composite3_a.csh) + disocclusion-safe temporal reprojection in composite3.fsh
++// Tipers patch: #11: Nubis3 2x2 Bayer checkerboard volumetric cloud marching in half-VL compute (composite3_a.csh) + disocclusion-safe temporal reprojection in composite3.fsh
 +//#define OPT_CLOUD_REPROJECTION // OFF here: same fixed 0.26x sizing as OPT_VL_RES_TEMPORAL
 +#ifdef OPT_CLOUD_REPROJECTION
 +#endif
 +
-+// ---- Optimizations (Lane E: exact wins outside composite1)
++// Tipers patch: ---- Optimizations (Lane E: exact wins outside composite1)
 +// #68: rain draws only colortex9 (the only target it changes) and discards zero-alpha rain texels before any lighting
 +#define OPT_WEATHER_FAST
 +#ifdef OPT_WEATHER_FAST
 +#endif
-+// #69: drop dead render-target work: colortex14 (written zero by composite.fsh over all_translucent's data, read only as that zero by composite3) and the colortex15 clear (no writer/reader)
++// Tipers patch: #69: drop dead render-target work: colortex14 (written zero by composite.fsh over all_translucent's data, read only as that zero by composite3) and the colortex15 clear (no writer/reader)
 +#define OPT_DEAD_TARGETS
 +#ifdef OPT_DEAD_TARGETS
 +#endif
@@ -13340,19 +13340,19 @@ o 236b2c747eac 236b2c747eac
 +#if defined OPT_DEAD_TARGETS && !defined TRANSLUCENT_COLORED_SHADOWS && DEBUG_VIEW != debug_SHADOWMAP
 +	#define DEAD_SHADOWCOLOR
 +#endif
-+// #100: clip sky/star/horizon (skybasic) and sun/moon/skybox (skytextured) geometry in the vertex shader when their fragment shaders discard everything
++// Tipers patch: #100: clip sky/star/horizon (skybasic) and sun/moon/skybox (skytextured) geometry in the vertex shader when their fragment shaders discard everything
 +#define OPT_SKY_CLIP
 +#ifdef OPT_SKY_CLIP
 +#endif
-+// #74: deferred.csh skips the blue-luma exposure half and the DOF centre-depth read when manual exposure and no DOF leave them unread
++// Tipers patch: #74: deferred.csh skips the blue-luma exposure half and the DOF centre-depth read when manual exposure and no DOF leave them unread
 +#define OPT_DEFERRED_EXPOSURE_TRIM
 +#ifdef OPT_DEFERRED_EXPOSURE_TRIM
 +#endif
-+// #91: translucents skip the normal-atlas fetch on water, which replaces it with the wave normal
++// Tipers patch: #91: translucents skip the normal-atlas fetch on water, which replaces it with the wave normal
 +#define OPT_TRANSLUCENT_TRIM
 +#ifdef OPT_TRANSLUCENT_TRIM
 +#endif
-+// #135 (lane E audit): particles/lines drop the alpha-0 no-op writes to colortex9/11 and run Angelica's alpha test before their lighting
++// Tipers patch: #135 (lane E audit): particles/lines drop the alpha-0 no-op writes to colortex9/11 and run Angelica's alpha test before their lighting
 +#define OPT_PARTICLE_FAST
 +#ifdef OPT_PARTICLE_FAST
 +#endif
