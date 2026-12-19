@@ -10,8 +10,8 @@ detect.contains=Photon Shaders
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_US.lang,shaders/block.properties
 output=Photon [OBS07-Chroma Patch]
-changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading
-@mod shaders/block.properties 10 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
+changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)
+@mod shaders/block.properties 11 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
 @hunk 6 160
 o d813caf9fef3 d813caf9fef3
 o 76f5b5eeed69 76f5b5eeed69
@@ -561,7 +561,19 @@ o 569642b0f82e 569642b0f82e
 =93
 =94
 =95
-@props shaders/block.properties 50
+@hunk 3 8
+o 22c780bd792c 22c780bd792c
+o da39a3ee5e6b da39a3ee5e6b
+o 236b2c747eac 236b2c747eac
+=0
+=1
+=2
++
++# Malisis forcefield (additive block entity)
++#if defined IS_ANGELICA
++block.10120=malisisdoors:forcefieldDoor
++#endif
+@props shaders/block.properties 52
 ins block.10002 tall_dry_grass GTNH_10002
 ins block.10005 - minecraft:leaves
 ins block.10005 bloomingnature:swamp_oak_leaves GTNH_10005
@@ -612,6 +624,8 @@ add block.10097 1
 |block.10098 = GTNH_10098
 add block.10098 1
 |block.10099 = appliedenergistics2:tile.BlockController
+add block.10099 1
+|block.10120=malisisdoors:forcefieldDoor
 @new shaders/image/lut/CREDITS.txt 7 1
 |Colour LUTs of the OBS07 patch.
 |
@@ -6072,6 +6086,41 @@ o 36e1b0693ecf 36e1b0693ecf
 =2
 +#if OBS07_LUT > 0
 +    fragment_color = apply_obs07_lut(fragment_color);
++#endif
++
+=3
+=4
+=5
+@mod shaders/program/gbuffers_all_solid.fsh 2 - 392b5c9e9d3da134be06cc4e9a11b9b080e6b463
+@hunk 6 9
+o faaa0deeec2f faaa0deeec2f
+o da39a3ee5e6b da39a3ee5e6b
+o cec2ecb32666 cec2ecb32666
+o cdc776765a80 cdc776765a80
+o da39a3ee5e6b da39a3ee5e6b
+o 7d6f7ade03a9 7d6f7ade03a9
+=0
+=1
+=2
++#if defined PROGRAM_GBUFFERS_BLOCK
++uniform int blockEntityId;
++#endif
+=3
+=4
+=5
+@hunk 6 11
+o 22c780bd792c 22c780bd792c
+o 0c35a8e16ec5 5a6de2c7032b
+o da39a3ee5e6b da39a3ee5e6b
+o 04a34a25bfef 04a34a25bfef
+o 8929ed5cd5d7 d8c3e8936cf3
+o f00438c22794 4f2f4dfdb2bd
+=0
+=1
+=2
++#if defined PROGRAM_GBUFFERS_BLOCK
++    // Malisis forcefields are additive, they get a dithered see-through by brightness
++    if (blockEntityId == 10120 && max(base_color.r, max(base_color.g, base_color.b)) <= dither) discard;
 +#endif
 +
 =3
