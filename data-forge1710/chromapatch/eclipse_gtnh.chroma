@@ -11203,7 +11203,7 @@ o cf5fe1ebaf71 cf5fe1ebaf71
 +option.OBS07_EMISSIVE_LPV.comment = Old version of Glowing Faces Light by Area (Tipers page): every glowing block lights at full strength, even a tiny LED. Kept for comparison.
 +
 +screen.Tipers = Tipers
-+screen.Tipers.comment = Glowing faces that light by area and a sharper bloom. By Tipers
++screen.Tipers.comment = Glowing faces that light by area, a sharper bloom and Performance Mode (top of Chroma Settings). By Tipers
 +option.GLOW_AREA_LIGHTS = Glowing Faces Light by Area
 +option.GLOW_AREA_LIGHTS.comment = Glowing faces of unlisted blocks (GT machines and hatches, AE2 parts, modded lamps) light by how much of the face glows. A full lamp lights the room, a thin status strip or a small sign only glows nearby.
 +option.GLOW_AREA_LIGHT_LEVEL = Glowing Face Light Level
@@ -11433,7 +11433,7 @@ add option.OBS07_EMISSIVE_LPV 1
 add option.OBS07_EMISSIVE_LPV.comment 1
 |screen.Tipers = Tipers
 add screen.Tipers 1
-|screen.Tipers.comment = Glowing faces that light by area and a sharper bloom. By Tipers
+|screen.Tipers.comment = Glowing faces that light by area, a sharper bloom and Performance Mode (top of Chroma Settings). By Tipers
 add screen.Tipers.comment 1
 |option.GLOW_AREA_LIGHTS = Glowing Faces Light by Area
 add option.GLOW_AREA_LIGHTS 1
