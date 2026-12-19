@@ -319,6 +319,7 @@ The same changelog is shown in game: once after each new version, and in the new
 - PBR resource packs keep their glow on modded lamps
 - With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen
 - With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces
+- With Photonics NH: see-through block entities like Malisis forcefields stay see-through (they hid the traced light of what is behind)
 - With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default
 - Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view
 - Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off

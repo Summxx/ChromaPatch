@@ -11,7 +11,7 @@ detect.contains=// Euphoria Patches 1.11.7
 detect.excludes=OBS07
 detect.excludes.in=shaders/block.properties,shaders/lib/misc/myFile.glsl
 output=Unbound GTNH [OBS07-Chroma Patch]
-changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default\n- Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view\n- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
+changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: see-through block entities like Malisis forcefields stay see-through (they hid the traced light of what is behind)\n- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default\n- Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view\n- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
 @mod shaders/block.properties 21 - 96e2777609f44cf8d685989d80cf8f030aab728a
 @hunk 6 67
 o 70bfe93f97f5 70bfe93f97f5
@@ -2398,6 +2398,103 @@ o 6eb1ae183ba2 6eb1ae183ba2
 =1
 =2
 =3
+@mod shaders/program/gbuffers_block.glsl 6 - f627da550d3d519c8eba134ac8f980b87abb0a8e
+@hunk 6 10
+o da39a3ee5e6b da39a3ee5e6b
+o 95a90143af32 95a90143af32
+o da39a3ee5e6b da39a3ee5e6b
+o 5f5256263e2f 5f5256263e2f
+o 5301ea899d1e 5301ea899d1e
+o 733985b97d85 733985b97d85
+=0
+=1
+=2
++#ifdef PHOTONICS_LIGHTING
++    uniform ivec4 blendFunc;
++#endif
++
+=3
+=4
+=5
+@hunk 6 7
+o b80188e0a285 b32c5b64ecee
+o 02b88fc83b2c 540e1e3b82cc
+o 185493f5f62f 1a6f9ae1a695
+o 2db6b22735f5 236b2c747eac
+o dbaec0c37c81 a6170f67874e
+o a4119449fda4 3b01244053dd
+=0
+=1
+=2
++        float phSrcAlpha = 1.0;
+=3
+=4
+=5
+@hunk 6 7
+o da39a3ee5e6b da39a3ee5e6b
+o 02b88fc83b2c 540e1e3b82cc
+o 02f7bb63d3b5 faf59397f85c
+o 2db6b22735f5 236b2c747eac
+o da39a3ee5e6b da39a3ee5e6b
+o d04402f3e26c 8fb182c2a23d
+=0
+=1
+=2
++        phSrcAlpha = color.a;
+=3
+=4
+=5
+@hunk 7 9
+o 2db6b22735f5 236b2c747eac
+o da39a3ee5e6b da39a3ee5e6b
+o 02b88fc83b2c 540e1e3b82cc
+o 1b046facbf71 98079022553e
+o 220119b2dbbd a4059107d067
+o e2274cecaccd 2c48a368eb55
+o 033d9b061c14 3a6c83900fa3
+=0
+=1
+=2
++        // OBS07 patch: additive or see-through block entities (forcefields) keep the Photonics data of what is behind
++        float phWrite = blendFunc.y == 1 || blendFunc.y != 0 && phSrcAlpha < 0.99 ? 0.0 : 1.0;
++        vec4 phAlbedoOut = vec4(oldAlbedo, phWrite);
+=4
+=5
+=6
+@hunk 8 8
+o f95730099c17 540e1e3b82cc
+o 89463896ee17 56b83566485d
+o 4bb34ec659c5 fc19d50ea99b
+o 9879236cb3d9 897661bd7764
+o 47a60d560bfe cdd526852044
+o 104924016c7b 236b2c747eac
+o f3b9c6b8de26 28ce1fbab0b3
+o f99a9477630e 071827eef53c
+=0
+=1
+=2
++            gl_FragData[5] = vec4(playerPosDelta, phWrite);
++            gl_FragData[6] = vec4(normalize((gbufferModelViewInverse * vec4(normal, 0.0f)).xyz), phWrite);
+=5
+=6
+=7
+@hunk 8 8
+o 74b3b6dc2e93 56b83566485d
+o a7d6740a6963 3dff942d5a03
+o dd72256711df fc19d50ea99b
+o 9c2f9118a5c0 897661bd7764
+o 35ef52117997 cdd526852044
+o 2db6b22735f5 236b2c747eac
+o c2b7df6201fd c2b7df6201fd
+o da39a3ee5e6b da39a3ee5e6b
+=0
+=1
+=2
++        gl_FragData[5] = vec4(playerPosDelta, phWrite);
++        gl_FragData[6] = vec4(normalize((gbufferModelViewInverse * vec4(normal, 0.0f)).xyz), phWrite);
+=5
+=6
+=7
 @mod shaders/program/gbuffers_terrain.glsl 1 - 65f992d2062eb5affbcdcc2922f42e115c3230ca
 @hunk 6 18
 o 19b1677a372a 52d231e6621e
@@ -2444,7 +2541,7 @@ o 5456f98c8c91 12012c24c1e7
 =3
 =4
 =5
-@mod shaders/shaders.properties 3 - cf35e7e8b3f31e0b6610e916e67cd4d27f5b9017
+@mod shaders/shaders.properties 4 - cf35e7e8b3f31e0b6610e916e67cd4d27f5b9017
 @hunk 12 17
 o 8bcd292d3e40 8bcd292d3e40
 o f156bbe1fcd7 9cebcff93d60
@@ -2493,6 +2590,24 @@ o 508198e96922 d9bf8504603f
 =5
 =6
 =7
+@hunk 6 11
+o 598285afaca1 d032c6d0ff3c
+o 719be6ae426a 96255ed26736
+o da39a3ee5e6b da39a3ee5e6b
+o 803d0e773cc0 9f37d88b207d
+o 86055cdddbb7 7a3ed7ed3162
+o 2db6b22735f5 236b2c747eac
+=0
+=1
+=2
++        # OBS07 patch: see-through block entities leave the Photonics buffers of what is behind
++        blend.gbuffers_block.colortex10=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
++        blend.gbuffers_block.colortex11=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
++        blend.gbuffers_block.colortex20=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
++
+=3
+=4
+=5
 @hunk 7 12
 o 2db6b22735f5 236b2c747eac
 o da39a3ee5e6b da39a3ee5e6b
@@ -2513,7 +2628,7 @@ o e7c93cff5561 cdea7d72ee03
 =4
 =5
 =6
-@props shaders/shaders.properties 27
+@props shaders/shaders.properties 33
 ins profile.POTATO RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
 ins profile.POTATO PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
 ins profile.VERYLOW RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
@@ -2541,3 +2656,9 @@ add profile.HIGH_PHOTONICS 1
 ins screen.PHOTONICS_SETTINGS [PHOTONICS_SETTINGS_RESTIR] [PHOTONICS_REFLECTION_SETTINGS]
 add screen.PHOTONICS_SETTINGS_BASIC 1
 |                screen.PHOTONICS_REFLECTION_SETTINGS=<empty> <empty> PHOTONICS_REFLECTIONS PHOTONICS_REFLECTION_STEPS PHOTONICS_REFLECTION_LAMPS PHOTONICS_REFLECTION_LAMP_SHADOW PHOTONICS_REFLECTION_DEBUG
+add blend.gbuffers_hand_water.colortex10 1
+|        blend.gbuffers_block.colortex10=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
+add blend.gbuffers_block.colortex10 1
+|        blend.gbuffers_block.colortex11=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
+add blend.gbuffers_block.colortex11 1
+|        blend.gbuffers_block.colortex20=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
