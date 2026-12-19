@@ -10,7 +10,7 @@ detect.contains=Photon Shaders
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_US.lang,shaders/block.properties
 output=Photon [OBS07-Chroma Patch]
-changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)
+changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)\n- Nether portals glow less so they keep their colour
 @mod shaders/block.properties 11 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
 @hunk 6 160
 o d813caf9fef3 d813caf9fef3
@@ -4891,7 +4891,24 @@ o 541ef322c383 541ef322c383
 +}
 +
 =3
-@mod shaders/include/surface/material.glsl 1 - f4f4103d93081ecd9c999c7cf25309935ed4b12d
+@mod shaders/include/surface/material.glsl 2 - f4f4103d93081ecd9c999c7cf25309935ed4b12d
+@hunk 8 8
+o 160cc621e55f c2b7df6201fd
+o 11038986ac98 76c8d68e90ca
+o 24a092c689d3 ffa7cfe98ab6
+o 43d56b580fcd 6e241c3d1893
+o fc5712659e1b e16e94ee86d3
+o eeb53666647b badab65c744c
+o ac2ec8e8451c 507d18704ddd
+o fc5712659e1b e16e94ee86d3
+=0
+=1
+=2
++                            // Nether portal, dimmer so it keeps its colour
++                            material.emission = vec3(0.25);
+=5
+=6
+=7
 @hunk 7 21
 o 2a9adda6eab3 c2b7df6201fd
 o e266bf187351 c2b7df6201fd
