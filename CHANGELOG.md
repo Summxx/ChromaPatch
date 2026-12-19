@@ -3,7 +3,14 @@
 ## Chroma Patch 1.2.0
 - GTNH: Complementary Unbound with Euphoria Patches is supported, the 1.7.10 jar writes "Unbound GTNH [OBS07-Chroma Patch]" next to the pack Euphoria Patcher makes
 - Unzipped shaderpacks (folders) are patched too, links and hidden folders inside them are skipped
-- Includes Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
+- Includes Eclipse GTNH patch 1.2.0, Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
+
+## Eclipse GTNH patch 1.2.0
+- AgX Punchy tone mapping, now the default: bright lights fade to white instead of a flat colour, purples are kept
+- Held light matches placed torches with Photonics, new Handheld Light Strength option (0.4 in every preset)
+- Carpenter's slopes, gates, doors and other partial shapes let light through
+- Malisis forcefields are see-through (dithered, they were opaque)
+- Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics
 
 ## Photon GTNH patch 1.2.0
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow

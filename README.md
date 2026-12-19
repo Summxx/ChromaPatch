@@ -1,312 +1,145 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Chroma Patch" width="60%"/>
+  <img src="docs/logo.png" alt="Chroma Patch" width="55%"/>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/gtnh-1.png" alt="Chroma Patch preview" width="100%"/>
+  <b>The OBS07 edit of Eclipse, Photon and Complementary, applied on your side.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Summxx/ChromaPatch/releases">Latest release</a> |
-  <a href="LICENSE.txt">License</a> |
-  <a href="#photonics-nh-alpha">Photonics NH</a> |
-  <a href="#roadmap">Roadmap</a> |
-  <a href="#contributing">Contributing</a> |
-  <a href="https://discord.gg/ZgXeQqePy3">Discord</a>
+  <sup><b><a href="https://github.com/Summxx/ChromaPatch/releases">Releases</a> · <a href="https://github.com/Summxx/PhotonicsNH">Photonics NH</a> · <a href="https://discord.gg/ZgXeQqePy3">Discord</a> · <a href="LICENSE.txt">License</a></b></sup>
 </p>
 
-<div align="center">
-  <a href="https://github.com/Summxx/ChromaPatch/releases">
-    <img src="https://img.shields.io/github/v/release/Summxx/ChromaPatch?style=flat-square&color=blue" alt="Latest Release" />
-  </a>
-  <img src="https://img.shields.io/static/v1?label=Minecraft&message=1.7.10%20%7C%201.20.1%20%7C%201.21.1&style=flat-square&color=2ea44f" alt="Minecraft versions" />
-  <img src="https://img.shields.io/static/v1?label=Loader&message=Forge%20%7C%20NeoForge&style=flat-square&color=orange" alt="Loaders" />
-  <a href="https://discord.gg/ZgXeQqePy3">
-    <img src="https://img.shields.io/static/v1?label=Discord&message=Join&style=flat-square&logo=discord&logoColor=white&color=5865F2" alt="Discord" />
-  </a>
-</div>
+<img src="docs/screenshots/gtnh-1.png" alt="Chroma Patch on GTNH" width="100%"/>
+
+Edited shaders can't be reuploaded, so Chroma Patch does the editing on your side. You get the shader from its own page, drop it in `shaderpacks/`, and at startup the mod writes a patched copy next to it. Your original shader is never touched.
+
+> **No shader is included in the mod.** Chroma Patch is an unofficial edit, not affiliated with or endorsed by the shader authors.
 
 ---
 
-# About
+## What's in it
 
-Chroma Patch is the OBS07 edit of the **Eclipse** shader, distributed as a mod. On GTNH it also patches **Photon**.
-
-Edited versions of these shaders cannot be redistributed, so the edit is applied locally. The shader is downloaded from its official page, and at startup the mod writes a patched copy next to it in `shaderpacks/`. The original zip is not modified.
-
-The edit adds an atmosphere pass (lit night fog, godrays, dust, lamp light wells) and support for modded builds: microblocks, coloured lamps, GregTech glowing blocks, A Port Needed shapes and glass.
-
-> [!NOTE]
-> Chroma Patch is an unofficial edit, not affiliated with or endorsed by the Eclipse authors. **Eclipse is not included in the mod.** The patch is applied to the copy downloaded by the user.
-
-### Credits
-
-- **[Eclipse](https://github.com/Merlin1809/Eclipse-Shader)** by Merlin1809, based on Chocapic13's work.
-- **[Photon](https://github.com/sixthsurge/photon)** by SixthSurge (GTNH patch).
-- **[Photonics](https://modrinth.com/mod/photonics)** by Redi2Go and Essentuan, ported to GTNH as [Photonics NH](https://github.com/Summxx/PhotonicsNH).
-- **Eclipse edit (KuraEdit)** by Kurama75, including the coloured candle light, Chisel antiblocks and GregTech coil colours, and the KuraBalanced preset.
-- **Tipers** for Glowing Faces Light By Area and Sharp Bloom (Eclipse GTNH).
-- **Neeyo** for the Eclipse fixes: exposure guard, partial block light, clouds behind glass, Metal Base Colour (Eclipse GTNH).
-- **OBS07** for the atmosphere, the modded block support and the mod.
+* Night fog lit by nearby lamps, godrays tinted by stained glass, dust in the light
+* Neon blocks glow in their own colour and light the area around them
+* Coloured light from modded lamps: ProjectRed, A Port Needed, candles, GregTech coils and machines
+* About 1600 GTNH blocks handled: waving mod plants, tinted mod glass, slabs and cables that let light through, Thaumcraft jars
+* Microblocks keep their face shading, lit microblocks give light
+* Glowing Faces Light By Area and Sharp Bloom by Tipers, fixes by Neeyo (GTNH)
+* Colour LUTs, presets, and a **Chroma Settings** page where every effect can be turned down or off
+* [Photonics NH](#photonics-nh-alpha) support on GTNH: traced lamp light and reflections
 
 ---
 
-# Installation
+## Installation
 
-1. Install **Forge** (1.7.10 or 1.20.1) or **NeoForge** (1.21.1) with a shader mod: **Angelica** on GTNH, **Oculus** on Forge 1.20.1, **Iris** on NeoForge 1.21.1.
-2. Put the **Chroma Patch** jar for your version in `mods/`. The 1.7.10 jar carries its own GTNH patch.
-3. Download **Eclipse** from its [official GitHub page](https://github.com/Merlin1809/Eclipse-Shader) (Code > Download ZIP) and put the zip in `shaderpacks/`, without extracting it.
-4. Start the game. **`Eclipse-Shader KuraEdit [OBS07-Chroma Patch].zip`** is created in `shaderpacks/`. On the first launch, a welcome page on the title screen shows whether the patch was applied and what it adds.
-5. Select it in the shader menu. **OBS07 Ultimate Vanilla** is used by default, other presets are in the profile list (see [Presets](#presets)).
-6. On GTNH, add KuramA's resource packs from [GTNH 2.9.X Shader Edits and PBR Packs](https://github.com/KuramA-777/GTNH-2.9.X-Shader-Edits-and-PBR-Packs). They add the neon emission and reflections that make GTNH look its best with the shader.
+1. Install **Forge 1.7.10 + Angelica** (GTNH), **Forge 1.20.1 + Oculus** or **NeoForge 1.21.1 + Iris**.
+2. Put the Chroma Patch jar for your version in `mods/`.
+3. Add the shader you want, still zipped (table below).
+4. Start the game and pick the `[OBS07-Chroma Patch]` pack in the shader menu. The title screen tells you what was patched.
+5. On GTNH, add KuramA's [resource packs](https://github.com/KuramA-777/GTNH-2.9.X-Shader-Edits-and-PBR-Packs) for neon emission and reflections.
 
-### Photon on GTNH
+| Shader | Minecraft | What to add | Patched pack |
+| --- | --- | --- | --- |
+| [Eclipse](https://github.com/Merlin1809/Eclipse-Shader) | 1.7.10, 1.20.1, 1.21.1 | the GitHub zip (Code > Download ZIP) in `shaderpacks/` | `Eclipse-Shader KuraEdit [OBS07-Chroma Patch]` |
+| [Photon](https://modrinth.com/shader/photon-shader) v1.4 | 1.7.10 | `photon_v1.4.zip` in `shaderpacks/` | `Photon [OBS07-Chroma Patch]` |
+| [Complementary Unbound](https://modrinth.com/shader/complementary-unbound) r5.10.1 | 1.7.10 | the zip in `shaderpacks/` and the [Euphoria Patcher](https://modrinth.com/mod/euphoria-patches) 1.11.7 jar for 1.7.10 in `mods/` | `Unbound GTNH [OBS07-Chroma Patch]` |
 
-The 1.7.10 jar also patches **Photon Shaders v1.4**. Download `photon_v1.4.zip` from its [official page](https://modrinth.com/shader/photon-shader) and put it in `shaderpacks/`: **`Photon [OBS07-Chroma Patch].zip`** is created at startup. Eclipse is not needed for it, and both can be installed together.
-
-Patching takes a few seconds on the first launch and only runs again when the Eclipse zip or the patch changes. To update Eclipse, add the new zip to `shaderpacks/` and restart: the newest Eclipse zip is used.
+Patching takes a few seconds on the first launch, then only runs again when the shader or the patch changes. Newer shader version? Drop it in and restart, the newest one is used.
 
 ---
 
-# Features
+## Presets
 
-### Lamp-lit night fog
-
-Night fog takes the colour of nearby lamps and moves with the wind. Moonlight and building shadows are visible in it.
-
-<img src="docs/screenshots/1.20.1-4.jpg" alt="Purple lamp in the night fog" width="100%"/>
-
-### Neon glow
-
-Neon blocks glow in their own colour and light the area around them: NeonCraft bars and letters on 1.20.1, Chisel neonite and froglight, Extra Utilities lightgems and other glowing decoration blocks on GTNH. The glow is saturated and reflects on wet ground and water. On GTNH, most neon blocks need the emission maps from [KuramA's resource packs](https://github.com/KuramA-777/GTNH-2.9.X-Shader-Edits-and-PBR-Packs).
-
-<img src="docs/screenshots/gtnh-2.png" alt="Neon strips reflected in the water" width="100%"/>
-
-### Coloured light from modded lamps
-
-ProjectRed lamps, A Port Needed lamps and coloured candles emit light in their own colour. Blocks that glow only through a resource pack (neon strips, modded lamps) also light their surroundings.
-
-<img src="docs/screenshots/1.20.1-2.png" alt="Lamp columns" width="100%"/>
-
-### GregTech and microblocks
-
-Glowing GregTech blocks in GTNH (coils, machines) emit the matching colour. CodeChicken microblocks have correct face shading, and lit microblocks emit light.
-
-On GTNH, about 1600 more mod blocks are supported: leaves and plants wave, mod glass is tinted, mod lamps, torches and candles give coloured light, partial blocks like slabs and cables let light through, and Thaumcraft jars show their content.
-
-### Glowing faces light by area (GTNH)
-
-By Tipers. A glowing face that is not in the block lists lights its surroundings by how much of it glows: a small LED on a GregTech machine barely lights, a full glowing panel lights the room. Blocks the game already treats as lamps keep a minimum light. Options in **Chroma Settings > Tipers**.
-
-### Sharp Bloom (GTNH)
-
-By Tipers. Only light sources feed the bloom, the rest of the picture stays sharp. Surface Glow and Wide Glow set how far the glow goes. On by default, in **Chroma Settings > Tipers**.
-
-### Colour LUT
-
-Four colour looks (Glacier, Prism, Nostalgia, Blue Hour) and a strength setting, off by default. A custom 512x512 LUT image can replace `lut1.png` in the patched pack.
-
-### Photonics reflections (GTNH, alpha)
-
-With [Photonics NH](#photonics-nh-alpha), Eclipse traces reflections in the world instead of only on screen. **Reflection Mode** in the Photonics screen: **Raytraced** (default), **SSR + Raytraced** (alpha, screen first, the world only where the screen has nothing) or **SSR Only** (alpha).
-
-<img src="docs/screenshots/eclipse-photonics-1.1.0-ring.jpg" alt="Eclipse with Photonics NH at sunset" width="100%"/>
-
-More in [1.1.0: Eclipse with Photonics NH](#110-eclipse-with-photonics-nh).
-
-### Rain, godrays and dust
-
-Rain only wets surfaces exposed to the sky. Godrays appear at sunrise and sunset, tinted by stained glass, with dust in the light.
-
-<img src="docs/screenshots/1.20.1-3.png" alt="Foggy rain" width="100%"/>
-
-### Lamp light wells and glass
-
-Recessed microblock lamps add a beam or a glow in the fog above them. A Port Needed shapes let coloured light through, its tinted glass behaves like stained glass, and dark glass lets some sunlight through.
-
-<img src="docs/screenshots/1.20.1-1.png" alt="Light strips in the rain" width="100%"/>
-
-All new settings are in the **Chroma Settings** page of the shader options, with a **Tipers** and a **Neeyo** page for their additions (credits on hover). Each effect can be reduced or disabled. The night fog, godrays, dust and light wells are on in **OBS07 Ultimate**. The default **OBS07 Ultimate Vanilla** leaves them off.
-
-### Presets
-
-| Preset | Description |
+| Shader | Presets |
 | --- | --- |
-| **OBS07 Ultimate Vanilla** | Used on a fresh install, all settings at their defaults. Full quality with the base Eclipse effects and the OBS07 block and light support, for the best frame rate. Also restores the base settings after using another preset. |
-| **OBS07 Ultimate** | Ultimate Vanilla with the OBS07 atmosphere: night fog, godrays, dust, lamp light wells, coloured translucent shadows and glass light. |
-| **OBS07 Normal** | Reduced clouds, shadows and reflections |
-| **OBS07 Normal (No Fog)** | Normal without night fog and light wells |
-| **OBS07 Performance** | For lower-end GPUs and large bases |
-| **OBS07 Performance (No Fog)** | Performance without night fog and light wells |
-| **KuraBalanced** | KuramA's settings: balanced quality, without the OBS07 atmosphere effects |
-
-Photon on GTNH has the Photon presets **Low**, **Medium**, **High** and **Ultra**, with a dimmer and whiter block light for bases full of lamps, and the same four presets **+ Photonics** with Photonics turned on and the stock lighting. **High + Photonics** is used on a fresh install.
+| Eclipse | **OBS07 Ultimate Vanilla** (default) · OBS07 Ultimate (adds the fog, godrays, dust and light wells) · OBS07 Normal · OBS07 Performance · No Fog versions of both · KuraBalanced |
+| Photon GTNH | Low · Medium · High · Ultra · the same four **+ Photonics** (High + Photonics by default) |
+| Unbound GTNH | the Complementary profiles · Low · Medium · High · Ultra **+ Photonics** |
 
 ---
 
-# Photonics NH (alpha)
+## Photonics NH (alpha)
 
-**[Photonics NH](https://github.com/Summxx/PhotonicsNH)** is a port of [Photonics](https://modrinth.com/mod/photonics) by Redi2Go and Essentuan to GT New Horizons (Forge 1.7.10, Angelica). It is a separate mod with its source code under LGPL-3.0: download it from its [releases](https://github.com/Summxx/PhotonicsNH/releases). Chroma Patch does not need it, but the GTNH patches use it when it is installed.
+[Photonics NH](https://github.com/Summxx/PhotonicsNH) is a port of [Photonics](https://modrinth.com/mod/photonics) by Redi2Go and Essentuan to GTNH. It's a separate mod, under LGPL-3.0. Chroma Patch doesn't need it, but the GTNH patches use it when it's installed:
 
-What it adds to Eclipse and Photon on GTNH:
-- Lamp light traced in the world, with shadows, in the colour of each lamp
-- Indirect light from the sky and from lamps
-- Reflections of the world beyond the screen
-- Glowing textures light by how much of the face glows (the Tipers rule, from labPBR emission maps)
-- ReSTIR lighting mode, optional (Basic is the default and is faster)
+* Lamp light traced in the world, with shadows, in each lamp's colour
+* Indirect light from the sky and from lamps
+* Reflections of what's off screen
 
-It is an **alpha**: expect lower frame rates in large bases, and report visual bugs on [Discord](https://discord.gg/ZgXeQqePy3). Settings: `photonics/photonics.properties` in the game folder and the Photonics screen of the shader options.
+It's an alpha: expect lower fps in big bases, and report bugs on [Discord](https://discord.gg/ZgXeQqePy3).
 
 ---
 
-# Requirements
+## Known issues
 
-## Minecraft
-
-| Version | Loader | Shader mod |
-| --- | --- | --- |
-| 1.7.10 (GT New Horizons) | Forge | Angelica |
-| 1.20.1 | Forge | Oculus |
-| 1.21.1 | NeoForge | Iris |
-
-Optional on GTNH: **Photonics NH** (alpha), see [above](#photonics-nh-alpha).
-
-## Shader
-
-The official **Eclipse** zip. The patch targets Eclipse Unstable e89e6c6 and tolerates small changes in newer ones. For Photon on GTNH, the official `photon_v1.4.zip`. When a version differs too much, no pack is written and a `.log` file lists the parts that could not be applied.
+* A much newer shader version may need a new version of the mod. The `.log` file in `shaderpacks/` lists what failed.
+* On Windows the old patched pack can stay locked while the game runs. Restart if the log says so.
+* Photon GTNH: Nuclear Control panel text can vanish when the camera is very close.
+* Eclipse with Photonics NH: SSR + Raytraced and SSR Only are alpha.
+* Photonics NH: glowing parts that mods draw without an emission map (GregTech LEDs, AE2 controller in Eclipse) don't give light yet.
 
 ---
 
-# Updates
-
-New patches and patch updates come with new versions of the mod. To update, download the new jar from the official pages and replace the old one in `mods/`.
-
-On first launch the mod asks for permission to check GitHub for new versions. If refused, the mod never connects to the network. If allowed, the title screen shows a notice when a new version exists, with its changelog. OK opens the release page (after a confirmation), and the notice can be skipped for that version. Nothing is downloaded or installed by the mod.
-
-Setting: `updates=ask|on|off` in `config/chromapatch.properties`.
-
-## Security
-
-- The mod never downloads code, patch data or jars. The only files read online are a version notice and its signature.
-- The notice is signed and verified against the public key included in the mod. A modified notice is rejected, whether it was changed in transit or on GitHub. Older notices are rejected.
-- The only host contacted is `raw.githubusercontent.com` (this repository), over HTTPS, and only after permission. No user data is sent.
-- Patch data is included in the jar and can only write shader files inside the patched pack in `shaderpacks/`. Worlds, mods and the Eclipse zip are not modified.
-- Malformed or oversized files are rejected without stopping the game. This applies to every zip in `shaderpacks/` (size limits on all reads, no partial pack written).
-- Output file names are restricted to plain names, including names reserved by Windows.
-- GitHub Actions only uses official actions pinned to a fixed commit, with read-only access except for publishing releases.
-
-The source code is public. Release jars are built from it by GitHub Actions, with their hashes in `SHA256SUMS`. Download the mod from the official pages only.
-
----
-
-# Roadmap
-
-### Automatic light block detection
-An experimental option to find light-emitting blocks that are missing from the block lists and give them a colour from their texture, so lamps from other modpacks emit coloured light too. Hand-made lists stay the reference and always take priority. Animated and emissive blocks need more work before this is usable, so it may change a lot or not ship. 1.20.1 and 1.21.1 first.
-
-### More shaders
-Patches for other shaders, using the same method: the shader is downloaded from its authors and the mod applies the changes. New patches come with new versions of the mod.
-- **Complementary** with Euphoria Patches, GTNH first (in testing)
-- **Photon** on 1.20.1 and 1.21.1 (GTNH is supported since 1.1.0)
-
-### Photonics NH
-- Light from glowing overlays drawn by mods without an emission map (GregTech machine LEDs, AE2 lights, screens)
-- Light from Nuclear Control panels in the colour of their text
-- Frame rate in large bases and with ReSTIR
-
-### 1.1.0 for 1.20.1 and 1.21.1
-The Tipers and Neeyo additions and the Chroma Settings page come to the 1.20.1 and 1.21.1 Eclipse patch.
-
-### Patch maintenance
-Support for new Eclipse versions, fixes and improvements to the existing effects, delivered with new versions of the mod.
-
----
-
-# Known Issues
-
-* A much newer Eclipse version may not be supported until a new version of the mod. The `.log` file in `shaderpacks/` lists the parts that failed.
-* On Windows the previous patched pack can stay locked while the game runs. Restart the game if the log reports it.
-* Eclipse packs that already contain the OBS07 edit are skipped.
-* Photon on GTNH: Nuclear Control panel text can disappear when the camera is very close.
-* Eclipse with Photonics NH: SSR + Raytraced and SSR Only are alpha. Water and glass use Raytraced in SSR + Raytraced.
-* Photonics NH (alpha): glowing parts drawn by mods without an emission map do not give light yet (GregTech LEDs, AE2 controller in Eclipse).
-
----
-
-# Contributing
-
-Missing glowing blocks or wrong colours can be added with a pull request to [`contrib/eclipse-blocks.txt`](contrib/eclipse-blocks.txt). Add a comment line with your name and what the edit adds, then the block ids sorted by colour, or by exact Eclipse id when a block looks better on a specific one:
-
-```
-# YourName: Chisel antiblocks and a GregTech coil
-white: chisel:antiBlock:0 chisel:antiBlock:8
-orange: chisel:antiBlock:1
-block.266: gregtech:gt.blockcasings5:21
-```
-
-Accepted additions are included in the patch of the next release, and contributors are credited. Eclipse files cannot be posted, so only block ids go in pull requests. For other changes, open an issue or ask on [Discord](https://discord.gg/ZgXeQqePy3).
-
-By opening a pull request, you agree that your contribution is included in Chroma Patch under its [license](LICENSE.txt).
-
----
-
-# 1.1.0: Eclipse with Photonics NH
-
-Eclipse with the Chroma Patch GTNH patch and Photonics NH (alpha): traced lamp light and reflections of the world.
-
-<img src="docs/screenshots/eclipse-photonics-1.1.0-water.jpg" alt="Eclipse with Photonics NH, city reflected in the water" width="100%"/>
-
-<img src="docs/screenshots/eclipse-photonics-1.1.0-city.jpg" alt="Eclipse with Photonics NH by day" width="100%"/>
-
-<img src="docs/screenshots/eclipse-photonics-1.1.0-ring.jpg" alt="Eclipse with Photonics NH at sunset" width="100%"/>
-
----
-
-# 1.1.0: Photon on GTNH
-
-Photon v1.4 with the Chroma Patch GTNH patch and Photonics.
-
-<img src="docs/screenshots/photon-gtnh-1.1.0-hall.jpg" alt="Hall with neon columns reflected on the floor" width="100%"/>
+## Credits
 
 | | |
 | --- | --- |
-| <img src="docs/screenshots/photon-gtnh-1.1.0-neon.jpg" alt="Neon sign in a street" width="100%"/> | <img src="docs/screenshots/photon-gtnh-1.1.0-elysium.jpg" alt="Columns and the Elysium sign" width="100%"/> |
-
-<img src="docs/screenshots/photon-gtnh-1.1.0-lake.jpg" alt="Ring structure and clouds over the water" width="100%"/>
+| [Eclipse](https://github.com/Merlin1809/Eclipse-Shader) | Merlin1809, based on Chocapic13's work |
+| [Photon](https://github.com/sixthsurge/photon) | SixthSurge |
+| [Complementary](https://www.complementary.dev/) · [Euphoria Patches](https://www.euphoriapatches.com/) | EminGT · SpacEagle17 |
+| [Photonics](https://modrinth.com/mod/photonics) | Redi2Go and Essentuan |
+| KuraEdit | Kurama75: coloured candle light, Chisel antiblocks, GregTech coil colours, KuraBalanced |
+| Tipers | Glowing Faces Light By Area, Sharp Bloom |
+| Neeyo | exposure guard, partial block light, clouds behind glass, Metal Base Colour |
+| OBS07 | atmosphere, modded block support, the mod |
 
 ---
 
-# 1.0.3 on GTNH
+## Screenshots
 
-| OBS07 Ultimate | OBS07 Ultimate Vanilla |
+| | |
 | --- | --- |
-| <img src="docs/screenshots/gtnh-1.0.3-ultimate-day.jpg" alt="Ultimate by day" width="100%"/> | <img src="docs/screenshots/gtnh-1.0.3-vanilla-day.jpg" alt="Ultimate Vanilla by day" width="100%"/> |
-| <img src="docs/screenshots/gtnh-1.0.3-ultimate-night.jpg" alt="Ultimate at night" width="100%"/> | <img src="docs/screenshots/gtnh-1.0.3-vanilla-night.jpg" alt="Ultimate Vanilla at night" width="100%"/> |
-
-Thaumcraft jars show their essentia again, with clearer glass.
-
-<img src="docs/screenshots/gtnh-1.0.3-jars.jpg" alt="Thaumcraft jars" width="100%"/>
-
-The light of a GregTech super tank no longer blinks with its animated screen.
-
-<img src="docs/screenshots/gtnh-1.0.3-tank.jpg" alt="Super tank in a cave" width="100%"/>
-
-Et Futurum lanterns light their surroundings, also in hand.
-
-<img src="docs/screenshots/gtnh-1.0.3-lantern.jpg" alt="Lantern in a cave" width="100%"/>
+| <img src="docs/screenshots/eclipse-photonics-1.1.0-water.jpg" alt="Eclipse with Photonics NH, city reflected in the water" width="100%"/> | <img src="docs/screenshots/photon-gtnh-1.1.0-hall.jpg" alt="Photon GTNH, neon hall" width="100%"/> |
+| <img src="docs/screenshots/1.20.1-4.jpg" alt="Purple lamp in the night fog" width="100%"/> | <img src="docs/screenshots/gtnh-2.png" alt="Neon strips reflected in the water" width="100%"/> |
 
 ---
 
-# Changelog
+<details>
+<summary><b>Updates and privacy</b></summary>
 
-The same changelog is shown in game: once after each new version, and in the new version notice.
+* New patches come with new versions of the mod. The mod never downloads code or patch data.
+* On the first launch it asks whether it may check GitHub for a new version. Say no and it never goes online. Say yes and a signed notice shows up on the title screen when there's a new release, nothing more.
+* Setting: `updates=ask|on|off` in `config/chromapatch.properties`.
+* Release jars are built from this repository by GitHub Actions, hashes in `SHA256SUMS`. How the notice is checked and how shader zips are read: [MAINTAINING.md](MAINTAINING.md).
+
+</details>
+
+<details>
+<summary><b>Contributing</b></summary>
+
+The shaders are under their authors' licences, so their code and our edits to it can't be shared publicly, and there are no public pull requests.
+
+Missing glowing blocks, wrong colours, bugs or ideas: come tell us on [Discord](https://discord.gg/ZgXeQqePy3), with a screenshot and the block name (F3 + H, or NEI). Accepted additions ship with the next release and contributors are credited.
+
+</details>
+
+<details>
+<summary><b>Changelog</b></summary>
 
 <!-- changelog -->
 
 ### Chroma Patch 1.2.0
 - GTNH: Complementary Unbound with Euphoria Patches is supported, the 1.7.10 jar writes "Unbound GTNH [OBS07-Chroma Patch]" next to the pack Euphoria Patcher makes
 - Unzipped shaderpacks (folders) are patched too, links and hidden folders inside them are skipped
-- Includes Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
+- Includes Eclipse GTNH patch 1.2.0, Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
+
+### Eclipse GTNH patch 1.2.0
+- AgX Punchy tone mapping, now the default: bright lights fade to white instead of a flat colour, purples are kept
+- Held light matches placed torches with Photonics, new Handheld Light Strength option (0.4 in every preset)
+- Carpenter's slopes, gates, doors and other partial shapes let light through
+- Malisis forcefields are see-through (dithered, they were opaque)
+- Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics
 
 ### Photon GTNH patch 1.2.0
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow
@@ -469,14 +302,4 @@ The same changelog is shown in game: once after each new version, and in the new
 
 <!-- /changelog -->
 
----
-
-# License
-
-All Rights Reserved, see [LICENSE.txt](LICENSE.txt). The source code is public for transparency.
-
-Building and verifying a release: [MAINTAINING.md](MAINTAINING.md).
-
----
-
-AI tools were used in this project.
+</details>
