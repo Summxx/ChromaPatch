@@ -26,6 +26,8 @@ Edited shaders can't be reuploaded, so Chroma Patch does the editing on your sid
 * About 1600 GTNH blocks handled: waving mod plants, tinted mod glass, slabs and cables that let light through, Thaumcraft jars
 * Microblocks keep their face shading, lit microblocks give light
 * Glowing Faces Light By Area and Sharp Bloom by Tipers, fixes by Neeyo (GTNH)
+* **Performance Mode** for Eclipse by Tipers: Off, Safe (same look, faster) or Full (fastest)
+* Nether portals that glow in their own colour, see-through Malisis forcefields and Carpenter's glass covers (GTNH)
 * Colour LUTs, presets, and a **Chroma Settings** page where every effect can be turned down or off
 * [Photonics NH](#photonics-nh-alpha) support on GTNH: traced lamp light and reflections
 
@@ -55,7 +57,7 @@ Patching takes a few seconds on the first launch, then only runs again when the 
 | --- | --- |
 | Eclipse | **OBS07 Ultimate Vanilla** (default) · OBS07 Ultimate (adds the fog, godrays, dust and light wells) · OBS07 Normal · OBS07 Performance · No Fog versions of both · KuraBalanced |
 | Photon GTNH | Low · Medium · High · Ultra · the same four **+ Photonics** (High + Photonics by default) |
-| Unbound GTNH | the Complementary profiles · Low · Medium · High · Ultra **+ Photonics** |
+| Unbound GTNH | the Complementary profiles · Low · Medium · High · Ultra **+ Photonics** (SSR + Raytraced reflections by default with Photonics) |
 
 ---
 
@@ -78,6 +80,8 @@ It's an alpha: expect lower fps in big bases, and report bugs on [Discord](https
 * Photon GTNH: Nuclear Control panel text can vanish when the camera is very close.
 * Eclipse with Photonics NH: SSR + Raytraced and SSR Only are alpha.
 * Photonics NH: glowing parts that mods draw without an emission map (GregTech LEDs, AE2 controller in Eclipse) don't give light yet.
+* Photonics NH: Carpenter's Blocks with a glowing cover light in white instead of the cover's colour.
+* Eclipse Performance Mode on Full: GTNH-HDR doesn't recognise the pack.
 
 ---
 
@@ -90,7 +94,7 @@ It's an alpha: expect lower fps in big bases, and report bugs on [Discord](https
 | [Complementary](https://www.complementary.dev/) · [Euphoria Patches](https://www.euphoriapatches.com/) | EminGT · SpacEagle17 |
 | [Photonics](https://modrinth.com/mod/photonics) | Redi2Go and Essentuan |
 | KuraEdit | Kurama75: coloured candle light, Chisel antiblocks, GregTech coil colours, KuraBalanced |
-| Tipers | Glowing Faces Light By Area, Sharp Bloom |
+| Tipers | Glowing Faces Light By Area, Sharp Bloom, Performance Mode |
 | Neeyo | exposure guard, partial block light, clouds behind glass, Metal Base Colour |
 | OBS07 | atmosphere, modded block support, the mod |
 
