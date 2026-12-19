@@ -17,7 +17,8 @@
 - With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen
 - With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces
 - With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default
-- Voxel reflections stay available in Photonics > Voxel Reflections (water and glass, or every smooth surface), they cost about a third of the frame rate
+- Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view
+- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
 
 ## Chroma Patch 1.1.0
 - GTNH: Photon Shaders v1.4 is supported, the 1.7.10 jar writes "Photon [OBS07-Chroma Patch]" next to photon_v1.4.zip

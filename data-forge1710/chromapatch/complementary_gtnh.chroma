@@ -11,7 +11,7 @@ detect.contains=// Euphoria Patches 1.11.7
 detect.excludes=OBS07
 detect.excludes.in=shaders/block.properties,shaders/lib/misc/myFile.glsl
 output=Unbound GTNH [OBS07-Chroma Patch]
-changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default\n- Voxel reflections stay available in Photonics > Voxel Reflections (water and glass, or every smooth surface), they cost about a third of the frame rate
+changelog=- New: Complementary Unbound r5.10.1 with Euphoria Patches 1.11.7 on GTNH. Install both (Euphoria Patcher for 1.7.10 makes the pack), Chroma Patch writes "Unbound GTNH [OBS07-Chroma Patch]" next to it\n- About 1360 GTNH blocks get a material: mod lamps glow in their colour, mod glass is tinted, plants wave, slabs and shapes let light through\n- Microblocks and shapes keep their colours (no baked face shading)\n- PBR resource packs keep their glow on modded lamps\n- With Photonics NH: traced lamp light works (Euphoria 1.11.7 alone fails to build the lighting pass on GTNH), Basic by default, ReSTIR in the Photonics screen\n- With Photonics NH: leaves keep part of the vanilla block light, traced light hardly reaches their inner faces\n- With Photonics NH: about 50 fps where the old test pack ran at 33 (Cliffs of Greg, 1080p), screen space reflections only by default\n- Reflection Mode in Photonics > Reflections, like Eclipse: SSR Only (default), or SSR + Raytraced on water and glass or on every smooth surface (about a third of the frame rate), with a Show Reflection Source view\n- Presets Low, Medium, High and Ultra + Photonics next to the usual ones; the usual ones turn the Photonics lighting off
 @mod shaders/block.properties 21 - 96e2777609f44cf8d685989d80cf8f030aab728a
 @hunk 6 67
 o 70bfe93f97f5 70bfe93f97f5
@@ -928,8 +928,27 @@ o 4c6724c2be1f 4c6724c2be1f
 @props shaders/item.properties 2
 ins item.44002 yogmod:lantern GTNHI_44002
 ins item.44012 tconstruct:seared_lantern GTNHI_44012
-@mod shaders/lang/en_US.lang 1 - a1520ace914ac2e5b720f963c5cb29eb2def0657
-@hunk 3 19
+@mod shaders/lang/en_US.lang 2 - a1520ace914ac2e5b720f963c5cb29eb2def0657
+@hunk 7 11
+o 50d6e865d4f3 50d6e865d4f3
+o 40a4ee7e383c 40a4ee7e383c
+o d309badd0bcf d309badd0bcf
+o 7366b8c2eaea 7366b8c2eaea
+o da39a3ee5e6b da39a3ee5e6b
+o 45926b463ef3 45926b463ef3
+o 5a795de73bc7 5a795de73bc7
+=0
+=1
+=2
++profile.LOW_PHOTONICS=Performance: §aLow + Photonics
++profile.MEDIUM_PHOTONICS=Performance: §aMedium + Photonics
++profile.HIGH_PHOTONICS=Performance: §eHigh + Photonics
++profile.ULTRA_PHOTONICS=Performance: §cUltra + Photonics
++profile.comment=Shader profiles change performance settings with the most optimised visual fidelity to performance ratio. §e[*]§r It's recommended to use one of these profiles for your settings unless you know what you are doing. §e[*]§r All affected settings can all be found in the "Performance Settings" menu. §e[*]§r Without + Photonics the Photonics lighting is off. + Photonics turns on the traced lamp light (Sharp); High adds traced reflections on water and glass, Ultra on every smooth surface.
+=4
+=5
+=6
+@hunk 3 21
 o 73205bcceef8 73205bcceef8
 o 838e27435f8c 838e27435f8c
 o ec498c107822 ec498c107822
@@ -938,13 +957,13 @@ o ec498c107822 ec498c107822
 =2
 +
 +# OBS07 patch
-+screen.PHOTONICS_REFLECTION_SETTINGS=Voxel Reflections
-+screen.PHOTONICS_REFLECTION_SETTINGS.comment=Reflections traced in the Photonics voxel world where screen space reflections find nothing. §e[*]§r Needs the Photonics lighting on.
-+option.PHOTONICS_REFLECTIONS=Voxel Reflections
-+option.PHOTONICS_REFLECTIONS.comment=Traces reflections in the Photonics voxel world where screen space reflections miss (off screen, behind the player). Costs a lot of FPS: Water and Glass about a third of the frame rate in a big base by the sea, All Smooth Surfaces more.
-+value.PHOTONICS_REFLECTIONS.0=OFF
-+value.PHOTONICS_REFLECTIONS.1=Water and Glass
-+value.PHOTONICS_REFLECTIONS.2=All Smooth Surfaces
++screen.PHOTONICS_REFLECTION_SETTINGS=Reflections
++screen.PHOTONICS_REFLECTION_SETTINGS.comment=Screen space reflections, and Photonics traced reflections where the screen has nothing. §e[*]§r Tracing needs the Photonics lighting on.
++option.PHOTONICS_REFLECTIONS=Reflection Mode
++option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more.
++value.PHOTONICS_REFLECTIONS.0=SSR Only
++value.PHOTONICS_REFLECTIONS.1=SSR + Raytraced (Water and Glass)
++value.PHOTONICS_REFLECTIONS.2=SSR + Raytraced (All Smooth)
 +option.PHOTONICS_REFLECTION_STEPS=Voxel Reflection Steps
 +option.PHOTONICS_REFLECTION_STEPS.comment=How far a voxel reflection ray can go. Higher costs more FPS.
 +option.PHOTONICS_REFLECTION_LAMPS=Lamps In Voxel Reflections
@@ -952,21 +971,33 @@ o ec498c107822 ec498c107822
 +value.PHOTONICS_REFLECTION_LAMPS.0=OFF
 +option.PHOTONICS_REFLECTION_LAMP_SHADOW=Lamp Shadow In Voxel Reflections
 +option.PHOTONICS_REFLECTION_LAMP_SHADOW.comment=The strongest lamp of a reflected voxel casts a shadow. Costs FPS.
-@props shaders/lang/en_US.lang 28
++option.PHOTONICS_REFLECTION_DEBUG=Show Reflection Source
++option.PHOTONICS_REFLECTION_DEBUG.comment=SSR + Raytraced modes, smooth surfaces only. Paints reflections: red = screen hit, green = traced hit, blue = sky or nothing.
+@props shaders/lang/en_US.lang 42
+add profile.COMPLEMENTARY 1
+|profile.LOW_PHOTONICS=Performance: §aLow + Photonics
+add profile.LOW_PHOTONICS 1
+|profile.MEDIUM_PHOTONICS=Performance: §aMedium + Photonics
+add profile.MEDIUM_PHOTONICS 1
+|profile.HIGH_PHOTONICS=Performance: §eHigh + Photonics
+add profile.HIGH_PHOTONICS 1
+|profile.ULTRA_PHOTONICS=Performance: §cUltra + Photonics
+val profile.comment 1
+|profile.comment=Shader profiles change performance settings with the most optimised visual fidelity to performance ratio. §e[*]§r It's recommended to use one of these profiles for your settings unless you know what you are doing. §e[*]§r All affected settings can all be found in the "Performance Settings" menu. §e[*]§r Without + Photonics the Photonics lighting is off. + Photonics turns on the traced lamp light (Sharp); High adds traced reflections on water and glass, Ultra on every smooth surface.
 add value.ENTITY_SHADOW_DISTANCE.0.125 1
-|screen.PHOTONICS_REFLECTION_SETTINGS=Voxel Reflections
+|screen.PHOTONICS_REFLECTION_SETTINGS=Reflections
 add screen.PHOTONICS_REFLECTION_SETTINGS 1
-|screen.PHOTONICS_REFLECTION_SETTINGS.comment=Reflections traced in the Photonics voxel world where screen space reflections find nothing. §e[*]§r Needs the Photonics lighting on.
+|screen.PHOTONICS_REFLECTION_SETTINGS.comment=Screen space reflections, and Photonics traced reflections where the screen has nothing. §e[*]§r Tracing needs the Photonics lighting on.
 add screen.PHOTONICS_REFLECTION_SETTINGS.comment 1
-|option.PHOTONICS_REFLECTIONS=Voxel Reflections
+|option.PHOTONICS_REFLECTIONS=Reflection Mode
 add option.PHOTONICS_REFLECTIONS 1
-|option.PHOTONICS_REFLECTIONS.comment=Traces reflections in the Photonics voxel world where screen space reflections miss (off screen, behind the player). Costs a lot of FPS: Water and Glass about a third of the frame rate in a big base by the sea, All Smooth Surfaces more.
+|option.PHOTONICS_REFLECTIONS.comment=SSR + Raytraced finds the hit on screen first and traces the Photonics world only where the screen has nothing (off screen, behind the player), blended at the screen edge. SSR Only skips the trace. Tracing costs FPS: water and glass about a third of the frame rate in a big base by the sea, all smooth surfaces more.
 add option.PHOTONICS_REFLECTIONS.comment 1
-|value.PHOTONICS_REFLECTIONS.0=OFF
+|value.PHOTONICS_REFLECTIONS.0=SSR Only
 add value.PHOTONICS_REFLECTIONS.0 1
-|value.PHOTONICS_REFLECTIONS.1=Water and Glass
+|value.PHOTONICS_REFLECTIONS.1=SSR + Raytraced (Water and Glass)
 add value.PHOTONICS_REFLECTIONS.1 1
-|value.PHOTONICS_REFLECTIONS.2=All Smooth Surfaces
+|value.PHOTONICS_REFLECTIONS.2=SSR + Raytraced (All Smooth)
 add value.PHOTONICS_REFLECTIONS.2 1
 |option.PHOTONICS_REFLECTION_STEPS=Voxel Reflection Steps
 add option.PHOTONICS_REFLECTION_STEPS 1
@@ -981,6 +1012,10 @@ add value.PHOTONICS_REFLECTION_LAMPS.0 1
 |option.PHOTONICS_REFLECTION_LAMP_SHADOW=Lamp Shadow In Voxel Reflections
 add option.PHOTONICS_REFLECTION_LAMP_SHADOW 1
 |option.PHOTONICS_REFLECTION_LAMP_SHADOW.comment=The strongest lamp of a reflected voxel casts a shadow. Costs FPS.
+add option.PHOTONICS_REFLECTION_LAMP_SHADOW.comment 1
+|option.PHOTONICS_REFLECTION_DEBUG=Show Reflection Source
+add option.PHOTONICS_REFLECTION_DEBUG 1
+|option.PHOTONICS_REFLECTION_DEBUG.comment=SSR + Raytraced modes, smooth surfaces only. Paints reflections: red = screen hit, green = traced hit, blue = sky or nothing.
 @mod shaders/lib/lighting/mainLighting.glsl 1 - 31ff99e4ee65d86b38e5fc660d855fc1bcef0b25
 @hunk 8 11
 o bec6ab8a10be 8d0e0f2b108f
@@ -1269,7 +1304,7 @@ o c2b7df6201fd c2b7df6201fd
 =3
 =4
 =5
-@hunk 6 22
+@hunk 6 28
 o 2db6b22735f5 236b2c747eac
 o faad9ce4d4e8 1fb3a9da38e5
 o da39a3ee5e6b da39a3ee5e6b
@@ -1285,6 +1320,12 @@ o 051a2752a992 ca8db06d3d01
 +            vec3 phRadiance;
 +            float phDist;
 +            int phState = GetPhotonicsReflection(playerPos, normalMR, nViewPosR, phRadiance, phDist);
++            #ifdef PHOTONICS_REFLECTION_DEBUG
++                // red = screen hit, green = traced hit, blue = nothing hit
++                float phHit = phState == 1 ? 1.0 - reflection.a : 0.0;
++                reflection = vec4(reflection.a, phHit, 1.0 - reflection.a - phHit, 1.0);
++                phState = 0;
++            #endif
 +            if (phState == 1) {
 +                if (reflection.a < 0.001) refDist = phDist;
 +                reflection.rgb = mix(phRadiance, reflection.rgb, reflection.a);
@@ -1314,7 +1355,7 @@ o cb9e1d23dd4e cb9e1d23dd4e
 =4
 =5
 =6
-@hunk 4 13
+@hunk 4 16
 o da39a3ee5e6b da39a3ee5e6b
 o 03b6a0e94f2a 03b6a0e94f2a
 o da39a3ee5e6b da39a3ee5e6b
@@ -1327,8 +1368,11 @@ o 236b2c747eac 236b2c747eac
 +#define PHOTONICS_REFLECTION_STEPS 48 //[32 48 64 96 128]
 +#define PHOTONICS_REFLECTION_LAMPS 4 //[0 2 4 8 16]
 +//#define PHOTONICS_REFLECTION_LAMP_SHADOW
++//#define PHOTONICS_REFLECTION_DEBUG
 +
 +#ifdef PHOTONICS_REFLECTION_LAMP_SHADOW
++#endif
++#ifdef PHOTONICS_REFLECTION_DEBUG
 +#endif
 +
 =3
@@ -2379,7 +2423,37 @@ o 5456f98c8c91 12012c24c1e7
 =3
 =4
 =5
-@mod shaders/shaders.properties 2 - cf35e7e8b3f31e0b6610e916e67cd4d27f5b9017
+@mod shaders/shaders.properties 3 - cf35e7e8b3f31e0b6610e916e67cd4d27f5b9017
+@hunk 12 17
+o 8bcd292d3e40 8bcd292d3e40
+o f156bbe1fcd7 9cebcff93d60
+o 99129eed32da 1b9539f87168
+o fc9f12ae0386 771d129322d7
+o 0f4e1678305a 0d9b40e7d4b8
+o e11703e2e603 b76c8861430c
+o 871be3e037e0 4a332bfc66b3
+o 55a281e135bd 6b7f291db207
+o d4b741287e63 cf97a3bcb633
+o da39a3ee5e6b da39a3ee5e6b
+o f9076898c047 f9076898c047
+o 5b3e79c3091a 6276d7496e94
+=0
++    profile.POTATO        = SHADOW_QUALITY=-1 shadowDistance=64.0  WATER_REFLECT_QUALITY=1 BLOCK_REFLECT_QUALITY=0 LIGHTSHAFT_QUALI_DEFINE=0 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=-1 DETAIL_QUALITY=0 CLOUD_QUALITY=1 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=0   WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=-1 RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.VERYLOW       = SHADOW_QUALITY=0  shadowDistance=64.0  WATER_REFLECT_QUALITY=1 BLOCK_REFLECT_QUALITY=0 LIGHTSHAFT_QUALI_DEFINE=0 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=-1 DETAIL_QUALITY=0 CLOUD_QUALITY=1 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=0   WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=-1 RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.LOW           = SHADOW_QUALITY=0  shadowDistance=96.0  WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=1 LIGHTSHAFT_QUALI_DEFINE=0 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=-1 DETAIL_QUALITY=2 CLOUD_QUALITY=2 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=0   WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=-1 RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.MEDIUM        = SHADOW_QUALITY=2  shadowDistance=128.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=1 LIGHTSHAFT_QUALI_DEFINE=1 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=1  DETAIL_QUALITY=2 CLOUD_QUALITY=2 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=0   WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=-1 RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.HIGH          = SHADOW_QUALITY=2  shadowDistance=192.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=3 LIGHTSHAFT_QUALI_DEFINE=2 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=1  DETAIL_QUALITY=2 CLOUD_QUALITY=2 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=0   WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=1  RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.VERYHIGH      = SHADOW_QUALITY=2  shadowDistance=192.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=3 LIGHTSHAFT_QUALI_DEFINE=2 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=1  DETAIL_QUALITY=3 CLOUD_QUALITY=2 ANISOTROPIC_FILTER=0 COLORED_LIGHTING=192 WORLD_SPACE_REFLECTIONS=-1 ENTITY_SHADOW=1  RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.ULTRA         = SHADOW_QUALITY=2  shadowDistance=224.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=3 LIGHTSHAFT_QUALI_DEFINE=2 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=1  DETAIL_QUALITY=3 CLOUD_QUALITY=3 ANISOTROPIC_FILTER=8 COLORED_LIGHTING=256 WORLD_SPACE_REFLECTIONS=1  ENTITY_SHADOW=1  RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    profile.COMPLEMENTARY = SHADOW_QUALITY=3  shadowDistance=256.0 WATER_REFLECT_QUALITY=2 BLOCK_REFLECT_QUALITY=3 LIGHTSHAFT_QUALI_DEFINE=3 SSAO_QUALI_DEFINE=2 FXAA_DEFINE=1  DETAIL_QUALITY=3 CLOUD_QUALITY=3 ANISOTROPIC_FILTER=8 COLORED_LIGHTING=512 WORLD_SPACE_REFLECTIONS=1  ENTITY_SHADOW=1  RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
++    # OBS07 patch: same quality with Photonics NH
++    profile.LOW_PHOTONICS = profile.LOW PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=0
++    profile.MEDIUM_PHOTONICS = profile.MEDIUM PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=0
++    profile.HIGH_PHOTONICS = profile.HIGH PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=1
++    profile.ULTRA_PHOTONICS = profile.ULTRA PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=2
+=9
+=10
+=11
 @hunk 8 9
 o 2ba81eb6d84c 9eb5e6f784ee
 o 8e392764b025 dee35f15d6b6
@@ -2394,7 +2468,7 @@ o 508198e96922 d9bf8504603f
 =2
 +            screen.PHOTONICS_SETTINGS=<empty> <empty> PHOTONICS_LIGHTING_MODE PHOTONICS_MAX_LIGHTS [PHOTONICS_SETTINGS_BASIC] [PHOTONICS_SETTINGS_RESTIR] [PHOTONICS_REFLECTION_SETTINGS] <empty> PHOTONICS_RENDER_SCALE PHOTONICS_INDIRECT_INTENSITY PHOTONICS_ALPHA_MODE PHOTONICS_VANILLA_LIGHT_FALLBACK PHOTONICS_MAX_ALLOWED_DISTANCE PHOTONICS_AMBIENT_LIGHT_MULT PHOTONICS_ENCHANTING_GLINT_STRENGTH XLIGHT_I COLORED_CANDLE_LIGHT PHOTONICS_HANDHELD_MODE
 =4
-+                screen.PHOTONICS_REFLECTION_SETTINGS=<empty> <empty> PHOTONICS_REFLECTIONS PHOTONICS_REFLECTION_STEPS PHOTONICS_REFLECTION_LAMPS PHOTONICS_REFLECTION_LAMP_SHADOW
++                screen.PHOTONICS_REFLECTION_SETTINGS=<empty> <empty> PHOTONICS_REFLECTIONS PHOTONICS_REFLECTION_STEPS PHOTONICS_REFLECTION_LAMPS PHOTONICS_REFLECTION_LAMP_SHADOW PHOTONICS_REFLECTION_DEBUG
 =5
 =6
 =7
@@ -2418,7 +2492,31 @@ o e7c93cff5561 cdea7d72ee03
 =4
 =5
 =6
-@props shaders/shaders.properties 3
+@props shaders/shaders.properties 27
+ins profile.POTATO RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
+ins profile.POTATO PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.VERYLOW RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
+ins profile.VERYLOW PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.LOW RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
+ins profile.LOW PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.MEDIUM RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
+ins profile.MEDIUM PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.HIGH RAIN_PUDDLES=0 PHOTONICS_LIGHTING_MODE=0
+ins profile.HIGH PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.VERYHIGH RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0
+ins profile.VERYHIGH PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.ULTRA RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0
+ins profile.ULTRA PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+ins profile.COMPLEMENTARY RAIN_PUDDLES=2 PHOTONICS_LIGHTING_MODE=0
+ins profile.COMPLEMENTARY PHOTONICS_LIGHTING_MODE=0 PHOTONICS_REFLECTIONS=0
+add profile.COMPLEMENTARY 1
+|    profile.LOW_PHOTONICS = profile.LOW PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=0
+add profile.LOW_PHOTONICS 1
+|    profile.MEDIUM_PHOTONICS = profile.MEDIUM PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=0
+add profile.MEDIUM_PHOTONICS 1
+|    profile.HIGH_PHOTONICS = profile.HIGH PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=1
+add profile.HIGH_PHOTONICS 1
+|    profile.ULTRA_PHOTONICS = profile.ULTRA PHOTONICS_LIGHTING_MODE=1 PHOTONICS_REFLECTIONS=2
 ins screen.PHOTONICS_SETTINGS [PHOTONICS_SETTINGS_RESTIR] [PHOTONICS_REFLECTION_SETTINGS]
 add screen.PHOTONICS_SETTINGS_BASIC 1
-|                screen.PHOTONICS_REFLECTION_SETTINGS=<empty> <empty> PHOTONICS_REFLECTIONS PHOTONICS_REFLECTION_STEPS PHOTONICS_REFLECTION_LAMPS PHOTONICS_REFLECTION_LAMP_SHADOW
+|                screen.PHOTONICS_REFLECTION_SETTINGS=<empty> <empty> PHOTONICS_REFLECTIONS PHOTONICS_REFLECTION_STEPS PHOTONICS_REFLECTION_LAMPS PHOTONICS_REFLECTION_LAMP_SHADOW PHOTONICS_REFLECTION_DEBUG
