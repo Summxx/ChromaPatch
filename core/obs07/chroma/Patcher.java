@@ -615,7 +615,7 @@ public final class Patcher {
 
 	// offline use: java -cp chromapatch.jar obs07.chroma.Patcher <game dir or shaderpacks dir>
 	public static void main(String[] args) {
-		File dir = new File(args.length > 0 ? args[0] : ".");
+		File dir = new File(args.length > 0 ? args[0] : ".").getAbsoluteFile();
 		if (dir.getName().equals("shaderpacks")) dir = dir.getParentFile();
 		run(dir.getAbsoluteFile());
 	}
