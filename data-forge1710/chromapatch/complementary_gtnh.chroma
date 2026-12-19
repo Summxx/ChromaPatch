@@ -1029,7 +1029,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =2
 +    // OBS07 patch: traced reflections on smooth blocks need the block reflections
 +    #include "/lib/shaderSettings/photonics.glsl"
-+    #if PHOTONICS_REFLECTIONS >= 2 && BLOCK_REFLECT_QUALITY < 3
++    #if defined PHOTONICS_LIGHTING && PHOTONICS_REFLECTIONS >= 2 && BLOCK_REFLECT_QUALITY < 3
 +        #undef BLOCK_REFLECT_QUALITY
 +        #define BLOCK_REFLECT_QUALITY 3
 +    #endif
