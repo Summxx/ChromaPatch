@@ -139,6 +139,7 @@ Missing glowing blocks, wrong colours, bugs or ideas: come tell us on [Discord](
 - Includes Eclipse GTNH patch 1.2.0, Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
 
 ### Eclipse GTNH patch 1.2.0
+- Performance Mode by Tipers at the top of Chroma Settings: Off, Safe (same look, faster) or Full (fastest, small look changes)
 - AgX Punchy tone mapping, now the default: bright lights fade to white instead of a flat colour, purples are kept
 - Held light matches placed torches with Photonics, new Handheld Light Strength option (0.4 in every preset)
 - Carpenter's slopes, gates, doors and other partial shapes let light through

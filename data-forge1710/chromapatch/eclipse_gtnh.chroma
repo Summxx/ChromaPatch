@@ -10,7 +10,7 @@ detect.contains=ECLIPSE
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_us.lang,shaders/block.properties
 output=Eclipse-Shader KuraEdit [OBS07-Chroma Patch]
-changelog=- AgX Punchy tone mapping, now the default: bright lights fade to white instead of a flat colour, purples are kept\n- Held light matches placed torches with Photonics, new Handheld Light Strength option (0.4 in every preset)\n- Carpenter's slopes, gates, doors and other partial shapes let light through\n- Malisis forcefields are see-through (dithered, they were opaque)\n- Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics\n- Glowing glass covers on Carpenter's Blocks (Managlass) no longer light themselves white
+changelog=- Performance Mode by Tipers at the top of Chroma Settings: Off, Safe (same look, faster) or Full (fastest, small look changes)\n- AgX Punchy tone mapping, now the default: bright lights fade to white instead of a flat colour, purples are kept\n- Held light matches placed torches with Photonics, new Handheld Light Strength option (0.4 in every preset)\n- Carpenter's slopes, gates, doors and other partial shapes let light through\n- Malisis forcefields are see-through (dithered, they were opaque)\n- Nether portals glow in their own colour, see-through, with a bright rim against the obsidian, and light up more around them with Photonics\n- Glowing glass covers on Carpenter's Blocks (Managlass) no longer light themselves white
 @mod shaders/block.properties 34 - ca5992836dd4569eded627c861113ce0f2d9f1c8
 @hunk 6 495
 o 6f01fb7e64df 6f01fb7e64df
