@@ -3834,7 +3834,7 @@ o 4bfa08cc82d4 55cc4f41d4aa
 =5
 =6
 +	#if !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
-+		// OBS07: glowing glass (managlass covers on Carpenter's shapes) is not lit as its own light source
++		// OBS07: glowing glass is not lit as its own lamp
 +		lmtexcoord.z = min(lmtexcoord.z, 0.98);
 +	#endif
 +

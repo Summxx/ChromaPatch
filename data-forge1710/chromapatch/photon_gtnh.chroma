@@ -4859,7 +4859,7 @@ o 541ef322c383 541ef322c383
 =0
 =1
 =2
-+// AgX by Troy Sobotka, Rec. 2020 fit from three.js; neons desaturate toward white instead of clipping
++// AgX by Troy Sobotka, fit from three.js
 +const mat3 agx_inset = mat3(
 +    0.856627153315983, 0.137318972929847, 0.11189821299995,
 +    0.0951212405381588, 0.761241990602591, 0.0767994186031903,
@@ -6143,7 +6143,7 @@ o f00438c22794 4f2f4dfdb2bd
 =1
 =2
 +#if defined PROGRAM_GBUFFERS_BLOCK
-+    // Malisis forcefields are additive, they get a dithered see-through by brightness
++    // additive Malisis forcefields: dithered see-through
 +    if (blockEntityId == 10120 && max(base_color.r, max(base_color.g, base_color.b)) <= dither) discard;
 +#endif
 +
@@ -6236,7 +6236,7 @@ o ea72a7253faa 5c716a0b0888
 +        material_mask = 0u;
 +    }
 +
-+    // OBS07 patch: Carpenter's covers, strong block light there is mostly their own (managlass)
++    // Carpenter's glass covers light themselves (managlass)
 +    if (material_mask == 110u) {
 +        light_levels.x = min(light_levels.x, 0.5);
 +        material_mask = 0u;

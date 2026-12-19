@@ -1050,7 +1050,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =0
 =1
 =2
-+            // OBS07 patch: traced light hardly reaches the inner faces of leaves, they keep half of the vanilla light
++            // leaves keep half the vanilla light under Photonics
 +            float phFallback = PHOTONICS_VANILLA_LIGHT_FALLBACK * 0.01;
 +            if (subsurfaceMode == 2) phFallback = max(phFallback, 0.5);
 +            blockLighting *= 1.0 - (1.0 - phFallback) * phRtCoverage;
@@ -1080,7 +1080,7 @@ o f086974fd5ff b546e312a04f
 =7
 =8
 @new shaders/lib/materials/materialMethods/photonicsReflections.glsl 222 1
-|// OBS07 patch: reflections traced in the voxel structure of Photonics where screen space finds nothing
+|// Photonics voxel reflections
 |#ifndef INCLUDE_PHOTONICS_REFLECTIONS
 |#define INCLUDE_PHOTONICS_REFLECTIONS
 |
@@ -1095,10 +1095,10 @@ o f086974fd5ff b546e312a04f
 |}
 |
 |#ifdef PH_REFLECTION_LAMPS
-|    // the hit block is one of the lamps listed for its place (microblocks and unlisted emitters)
+|    // hit block is a listed lamp
 |    bool phHitIsLamp = false;
 |
-|    // weight of a lamp from the eight corner weights of its node (lamp.smooth), 1 for a plain grid
+|    // lamp weight from its node corners
 |    float PhLampCorners(int corners, vec4 wLo, vec4 wHi) {
 |        if (corners == 0) return 1.0;
 |        vec4 bitsLo = vec4((ivec4(corners) >> ivec4(0, 1, 2, 3)) & 1);
@@ -1121,7 +1121,7 @@ o f086974fd5ff b546e312a04f
 |        return lamp.color * (attNear * NdotL * fade);
 |    }
 |
-|    // tint of what lies between origin and the lamp block, 0 when something opaque is in the way
+|    // tint between origin and lamp, 0 if blocked
 |    vec3 PhLampVisibility(vec3 origin, vec3 lampPos) {
 |        ivec3 target = ivec3(floor(lampPos));
 |        RayJob shadowRay = RayJob(origin, lampPos - origin, vec3(0.0), vec3(0.0), vec3(0.0), false);
@@ -1136,7 +1136,7 @@ o f086974fd5ff b546e312a04f
 |        return seen ? result_tint_color : vec3(0.0);
 |    }
 |
-|    // lamps listed for the place of the hit, strongest first; only the strongest one is shadowed
+|    // lamps at the hit, strongest first, only it is shadowed
 |    vec3 PhLampLight(vec3 rtPos, vec3 normal) {
 |        phHitIsLamp = false;
 |
@@ -1255,7 +1255,7 @@ o f086974fd5ff b546e312a04f
 |    return lit + PhLampOnSurface(lampLight, albedo);
 |}
 |
-|// what the structure shows along the reflected ray; 0 nothing traced, 1 hit, 2 sky, 3 unknown
+|// 0 nothing, 1 hit, 2 sky, 3 unknown
 |int GetPhotonicsReflection(vec3 playerPos, vec3 normalMR, vec3 nViewPosR, out vec3 radiance, out float hitDist) {
 |    radiance = vec3(0.0);
 |    hitDist = far;
@@ -1313,7 +1313,7 @@ o c2b7df6201fd c2b7df6201fd
 =0
 =1
 =2
-+// OBS07 patch: Photonics voxel reflections, water and glass (1) and opaque surfaces too (2)
++// Photonics voxel reflections: 1 water and glass, 2 all smooth
 +#include "/lib/shaderSettings/photonics.glsl"
 +#if defined PHOTONICS_LIGHTING && !defined DH_WATER && !defined VOXY_PATCH && !defined GBUFFERS_HAND
 +    #if defined GBUFFERS_WATER && PHOTONICS_REFLECTIONS >= 1 || defined COMPOSITE && PHOTONICS_REFLECTIONS >= 2
@@ -1335,7 +1335,7 @@ o 051a2752a992 ca8db06d3d01
 =0
 =1
 =2
-+    // OBS07 patch: where screen space has nothing, the Photonics structure answers (smooth surfaces only)
++    // Photonics trace where SSR misses
 +    #ifdef PH_VOXEL_REFLECTIONS
 +        if (reflection.a < 0.999 && smoothness > 0.7 && (z0 < 0.0 || z0 > 0.56)) {
 +            vec3 phRadiance;
@@ -2393,7 +2393,7 @@ o e5daa738d24f e5daa738d24f
 o da39a3ee5e6b da39a3ee5e6b
 o 6eb1ae183ba2 6eb1ae183ba2
 =0
-+// OBS07 patch: heldLighting.glsl needs GetTweakedSmoothLightmap, the passes of Photonics do not include it otherwise
++// needed by heldLighting.glsl in the Photonics passes
 +#include "/lib/lighting/smoothLighting.glsl"
 =1
 =2
@@ -2455,7 +2455,7 @@ o 033d9b061c14 3a6c83900fa3
 =0
 =1
 =2
-+        // OBS07 patch: additive or see-through block entities (forcefields) keep the Photonics data of what is behind
++        // see-through block entities keep the Photonics data behind
 +        float phWrite = blendFunc.y == 1 || blendFunc.y != 0 && phSrcAlpha < 0.99 ? 0.0 : 1.0;
 +        vec4 phAlbedoOut = vec4(oldAlbedo, phWrite);
 =4
@@ -2507,7 +2507,7 @@ o eb0162083724 73870829487b
 =1
 =2
 +
-+        // OBS07 patch: GTNH microblocks and shapes (10999) bake face shading and AO in the vertex colour, keep only the AO
++        // microblocks bake shading in the vertex colour, keep AO only
 +        if (mat == 10999) {
 +            vec3 cbN = gl_Normal * gl_Normal;
 +            float cbShade = cbN.x * 0.6 + cbN.y * (gl_Normal.y > 0.0 ? 1.0 : 0.5) + cbN.z * 0.8;
@@ -2600,7 +2600,7 @@ o 2db6b22735f5 236b2c747eac
 =0
 =1
 =2
-+        # OBS07 patch: see-through block entities leave the Photonics buffers of what is behind
++        # see-through block entities keep the Photonics buffers behind
 +        blend.gbuffers_block.colortex10=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
 +        blend.gbuffers_block.colortex11=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
 +        blend.gbuffers_block.colortex20=SRC_ALPHA ONE_MINUS_SRC_ALPHA ONE ONE_MINUS_SRC_ALPHA
