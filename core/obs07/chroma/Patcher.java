@@ -9,8 +9,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,7 +22,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-// Finds supported shaderpack zips and writes a patched copy next to them
+// Finds supported shaderpacks (zips or folders) and writes a patched zip next to them
 public final class Patcher {
 
 	public static final Charset RAW = Charset.forName("ISO-8859-1");
@@ -56,17 +58,187 @@ public final class Patcher {
 			return info.getProperty("shader", info.getProperty("base", info.getProperty("name")).split(" ")[0]);
 		}
 
-		boolean matches(ZipFile zip, String root) throws IOException {
-			String text = read(zip, root + info.getProperty("detect.file"));
+		boolean matches(Pack pack) throws IOException {
+			String text = pack.text(info.getProperty("detect.file"));
 			if (text == null || !text.contains(info.getProperty("detect.contains"))) return false;
 			String excludes = info.getProperty("detect.excludes", "");
 			if (excludes.isEmpty()) return true;
 			// already patched packs are left alone
 			for (String file : info.getProperty("detect.excludes.in", info.getProperty("detect.file")).split(",")) {
-				String other = read(zip, root + file.trim());
+				String other = pack.text(file.trim());
 				if (other != null && other.contains(excludes)) return false;
 			}
 			return true;
+		}
+	}
+
+	// a pack in shaderpacks, paths relative to the folder holding shaders/
+	abstract static class Pack {
+		final File file;
+
+		Pack(File file) {
+			this.file = file;
+		}
+
+		static Pack open(File file) throws IOException {
+			return file.isDirectory() ? new FolderPack(file) : new ZipPack(file);
+		}
+
+		// false when there is no shaders/shaders.properties
+		abstract boolean valid();
+
+		// null when missing
+		abstract byte[] read(String path, int max) throws IOException;
+
+		// every entry but the skipped paths, returns the bytes copied
+		abstract long copyTo(ZipOutputStream zos, Map<String, byte[]> skip, long budget) throws IOException;
+
+		abstract String sha1() throws Exception;
+
+		abstract void close() throws IOException;
+
+		String text(String path) throws IOException {
+			byte[] bytes = read(path, MAX_TEXT);
+			return bytes == null ? null : new String(bytes, RAW);
+		}
+	}
+
+	static final class ZipPack extends Pack {
+		final ZipFile zip;
+		final String root;
+
+		ZipPack(File file) throws IOException {
+			super(file);
+			zip = new ZipFile(file);
+			root = findRoot(zip);
+		}
+
+		boolean valid() {
+			return root != null;
+		}
+
+		byte[] read(String path, int max) throws IOException {
+			ZipEntry entry = zip.getEntry(root + path);
+			return entry == null ? null : readEntry(zip, entry, max);
+		}
+
+		long copyTo(ZipOutputStream zos, Map<String, byte[]> skip, long budget) throws IOException {
+			long total = 0;
+			Enumeration<? extends ZipEntry> entries = zip.entries();
+			while (entries.hasMoreElements()) {
+				ZipEntry entry = entries.nextElement();
+				String name = entry.getName();
+				if (!name.startsWith(root) || name.length() == root.length()) continue;
+				String path = name.substring(root.length());
+				if (skip.containsKey(path) || path.equals(MARKER)) continue;
+				zos.putNextEntry(new ZipEntry(path));
+				if (!entry.isDirectory()) total += copyLimited(zip.getInputStream(entry), zos, budget - total);
+				zos.closeEntry();
+			}
+			return total;
+		}
+
+		String sha1() throws Exception {
+			return Patcher.sha1(file);
+		}
+
+		void close() throws IOException {
+			zip.close();
+		}
+	}
+
+	// unzipped pack, like the folder Euphoria Patcher writes; links and dot folders are ignored
+	static final class FolderPack extends Pack {
+		FolderPack(File file) {
+			super(file);
+		}
+
+		boolean valid() {
+			return resolve("shaders/shaders.properties") != null;
+		}
+
+		// regular file reached without following any link, else null
+		File resolve(String path) {
+			File f = file;
+			for (String part : path.split("/")) {
+				if (part.isEmpty() || part.equals(".") || part.equals("..")) return null;
+				f = new File(f, part);
+				if (Files.isSymbolicLink(f.toPath())) return null;
+			}
+			return f.isFile() ? f : null;
+		}
+
+		byte[] read(String path, int max) throws IOException {
+			File f = resolve(path);
+			if (f == null) return null;
+			if (f.length() > max) throw new IOException(path + " is too large");
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			copyLimited(new FileInputStream(f), out, max);
+			return out.toByteArray();
+		}
+
+		// sorted paths, folders end with "/"
+		List<String> list() throws IOException {
+			List<String> out = new ArrayList<String>();
+			walk(file, "", out, 0);
+			return out;
+		}
+
+		void walk(File dir, String prefix, List<String> out, int depth) throws IOException {
+			if (depth > 32) throw new IOException("folders nested too deep in " + file.getName());
+			String[] names = dir.list();
+			if (names == null) throw new IOException("could not list " + dir);
+			Arrays.sort(names);
+			for (String name : names) {
+				File f = new File(dir, name);
+				if (Files.isSymbolicLink(f.toPath())) continue;
+				if (f.isDirectory()) {
+					if (name.startsWith(".")) continue;
+					out.add(prefix + name + "/");
+					walk(f, prefix + name + "/", out, depth + 1);
+				} else if (f.isFile()) {
+					out.add(prefix + name);
+				}
+			}
+		}
+
+		long copyTo(ZipOutputStream zos, Map<String, byte[]> skip, long budget) throws IOException {
+			long total = 0;
+			for (String path : list()) {
+				if (skip.containsKey(path) || path.equals(MARKER)) continue;
+				zos.putNextEntry(new ZipEntry(path));
+				if (!path.endsWith("/")) total += copyLimited(new FileInputStream(new File(file, path)), zos, budget - total);
+				zos.closeEntry();
+			}
+			return total;
+		}
+
+		// paths and contents, so a folder rewritten with the same files keeps its hash
+		String sha1() throws Exception {
+			MessageDigest md = MessageDigest.getInstance("SHA-1");
+			long budget = MAX_PACK;
+			for (String path : list()) {
+				md.update(path.getBytes("UTF-8"));
+				md.update((byte) 0);
+				if (path.endsWith("/")) continue;
+				FileInputStream in = new FileInputStream(new File(file, path));
+				try {
+					byte[] buf = new byte[65536];
+					int n;
+					while ((n = in.read(buf)) > 0) {
+						budget -= n;
+						if (budget < 0) throw new IOException("pack content too large");
+						md.update(buf, 0, n);
+					}
+				} finally {
+					in.close();
+				}
+				md.update((byte) 0);
+			}
+			return hex(md.digest());
+		}
+
+		void close() {
 		}
 	}
 
@@ -141,18 +313,21 @@ public final class Patcher {
 		Patcher patcher = null;
 		try {
 			patcher = new Patcher(gameDir);
-			File[] zips = packs.listFiles();
-			if (zips == null) return;
-			// newest supported zip per profile
+			File[] files = packs.listFiles();
+			if (files == null) return;
+			// newest supported pack per profile
 			Map<Profile, File> sources = new LinkedHashMap<Profile, File>();
-			for (File zip : zips) {
-				String name = zip.getName();
-				if (!zip.isFile() || !name.toLowerCase().endsWith(".zip") || name.startsWith(".") || patcher.isOutput(name)) continue;
+			for (File file : files) {
+				String name = file.getName();
+				if (name.startsWith(".") || patcher.isOutput(name)) continue;
+				boolean zip = file.isFile() && name.toLowerCase().endsWith(".zip");
+				boolean folder = file.isDirectory() && !Files.isSymbolicLink(file.toPath());
+				if (!zip && !folder) continue;
 				try {
-					Profile profile = patcher.detect(zip);
+					Profile profile = patcher.detect(file);
 					if (profile == null) continue;
 					File previous = sources.get(profile);
-					if (previous == null || zip.lastModified() > previous.lastModified()) sources.put(profile, zip);
+					if (previous == null || file.lastModified() > previous.lastModified()) sources.put(profile, file);
 				} catch (Exception e) {
 					log("could not read " + name + ": " + e);
 				}
@@ -176,7 +351,7 @@ public final class Patcher {
 				} else if (!missing.contains(p.shader())) missing += (missing.isEmpty() ? "" : " or ") + p.shader();
 			}
 			if (!any && !missing.isEmpty()) {
-				patcher.lines.add("No " + missing + " zip found in shaderpacks. Download " + (missing.contains(" or ") ? "one" : missing) + " from its official page and restart the game.");
+				patcher.lines.add("No " + missing + " pack found in shaderpacks. Download " + (missing.contains(" or ") ? "one" : missing) + " from its official page and restart the game.");
 			}
 			report = patcher.lines;
 		} catch (Exception e) {
@@ -201,23 +376,21 @@ public final class Patcher {
 	}
 
 	Profile detect(File source) throws IOException {
-		ZipFile zip = new ZipFile(source);
+		Pack pack = Pack.open(source);
 		try {
-			String root = findRoot(zip);
-			if (root == null || zip.getEntry(root + MARKER) != null) return null;
-			for (Profile p : profiles) if (p.matches(zip, root)) return p;
+			if (!pack.valid() || pack.read(MARKER, 65536) != null) return null;
+			for (Profile p : profiles) if (p.matches(pack)) return p;
 			return null;
 		} finally {
-			zip.close();
+			pack.close();
 		}
 	}
 
 	void patch(File source, Profile profile) throws Exception {
-		ZipFile zip = new ZipFile(source);
+		Pack pack = Pack.open(source);
 		try {
-			String root = findRoot(zip);
 			File target = new File(source.getParentFile(), profile.output() + ".zip");
-			String sourceSha1 = sha1(source);
+			String sourceSha1 = pack.sha1();
 			if (upToDate(target, profile, sourceSha1)) {
 				ok(profile);
 				return;
@@ -236,12 +409,11 @@ public final class Patcher {
 					continue;
 				}
 				modified++;
-				ZipEntry entry = zip.getEntry(root + file.path);
-				if (entry == null) {
+				byte[] bytes = pack.read(file.path, MAX_TEXT);
+				if (bytes == null) {
 					failed.add(file.path + " (missing)");
 					continue;
 				}
-				byte[] bytes = readEntry(zip, entry, MAX_TEXT);
 				if (sha1(bytes).equals(file.baseSha1)) exact++;
 				String original = new String(bytes, RAW);
 
@@ -274,7 +446,7 @@ public final class Patcher {
 
 			File temp = new File(target.getParentFile(), "." + target.getName() + ".tmp");
 			try {
-				writePack(zip, root, changed, temp, profile, sourceSha1, source.getName());
+				writePack(pack, changed, temp, profile, sourceSha1, source.getName());
 			} catch (Exception e) {
 				temp.delete();
 				throw e;
@@ -290,25 +462,14 @@ public final class Patcher {
 			log("wrote " + target.getName() + ": " + summary);
 			ok(profile);
 		} finally {
-			zip.close();
+			pack.close();
 		}
 	}
 
-	void writePack(ZipFile zip, String root, Map<String, byte[]> changed, File out, Profile profile, String sourceSha1, String sourceName) throws IOException {
+	void writePack(Pack pack, Map<String, byte[]> changed, File out, Profile profile, String sourceSha1, String sourceName) throws IOException {
 		ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(out));
 		try {
-			long budget = MAX_PACK;
-			Enumeration<? extends ZipEntry> entries = zip.entries();
-			while (entries.hasMoreElements()) {
-				ZipEntry entry = entries.nextElement();
-				String name = entry.getName();
-				if (!name.startsWith(root) || name.length() == root.length()) continue;
-				String path = name.substring(root.length());
-				if (changed.containsKey(path) || path.equals(MARKER)) continue;
-				zos.putNextEntry(new ZipEntry(path));
-				if (!entry.isDirectory()) budget -= copyLimited(zip.getInputStream(entry), zos, budget);
-				zos.closeEntry();
-			}
+			pack.copyTo(zos, changed, MAX_PACK);
 			for (Map.Entry<String, byte[]> e : changed.entrySet()) {
 				zos.putNextEntry(new ZipEntry(e.getKey()));
 				zos.write(e.getValue());

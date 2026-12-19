@@ -6,7 +6,7 @@ import java.io.File;
 import obs07.chroma.GameDir;
 import obs07.chroma.Patcher;
 
-@Mod(modid = "chromapatch", name = "Chroma Patch", version = "@VERSION@", acceptableRemoteVersions = "*")
+@Mod(modid = "chromapatch", name = "Chroma Patch", version = "@VERSION@", acceptableRemoteVersions = "*", dependencies = "after:euphoria_patcher")
 public class ChromaPatch {
 
 	public ChromaPatch() {

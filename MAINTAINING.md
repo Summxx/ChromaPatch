@@ -59,12 +59,13 @@ The only online file is a signed version notice in `updates/` (`manifest.propert
 
 ## Untrusted zips
 
-Every zip in `shaderpacks/` is read, including packs unrelated to Eclipse.
+Every zip and folder in `shaderpacks/` is read, including packs unrelated to Eclipse.
 
 - A single text file read from a zip is limited to 16 MB, whatever size the zip declares.
 - A patched pack is limited to 1 GB of uncompressed content.
 - The marker file of an existing patched pack is limited to 64 KB.
 - Unreadable or oversized zips are logged and skipped. A failed pack leaves no temporary file.
+- In folders, symbolic links and folders starting with a dot are skipped, and nesting is limited to 32 levels. The source hash covers the sorted paths and their contents.
 - Output names reject path characters, leading or trailing spaces and Windows reserved names (`CON`, `NUL`, `COM1`...).
 
 ## Testing

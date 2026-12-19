@@ -304,7 +304,9 @@ The same changelog is shown in game: once after each new version, and in the new
 <!-- changelog -->
 
 ### Chroma Patch 1.2.0
-- Includes Photon GTNH patch 1.2.0 (1.7.10)
+- GTNH: Complementary Unbound with Euphoria Patches is supported, the 1.7.10 jar writes "Unbound GTNH [OBS07-Chroma Patch]" next to the pack Euphoria Patcher makes
+- Unzipped shaderpacks (folders) are patched too, links and hidden folders inside them are skipped
+- Includes Photon GTNH patch 1.2.0 and Unbound GTNH patch 1.0.0 (1.7.10)
 
 ### Photon GTNH patch 1.2.0
 - New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow
