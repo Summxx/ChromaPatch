@@ -1,5 +1,9 @@
 # Changelog
 
+## Chroma Patch 1.2.2
+- GTNH: the other animated multis look right with shaders too: Eye of Harmony, black hole, wormhole, Nano Forge, antimatter and the Space Elevator cable
+- GTNH: Forge of the Gods can be seen through stained glass and water
+
 ## Chroma Patch 1.2.1
 - GTNH: Forge of the Gods now looks right with shaders, it was pink on Photon, white on Eclipse and had black lines on Complementary
 - Includes Eclipse GTNH patch 1.2.1 and Photon GTNH patch 1.2.1 (1.7.10)
