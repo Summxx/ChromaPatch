@@ -16,16 +16,14 @@ import org.lwjgl.opengl.GL11;
 import tectech.thing.block.TileEntityForgeOfGods;
 import tectech.util.StructureVBO;
 
-// The Forge of the Gods draws itself with its own GL shaders, which write plain colours where a shader pack
-// expects its own data. The rings go through the pack like any block, the star and its beam are drawn over
-// the finished image, in their own colours.
+// TecTech draws the Forge of the Gods with its own GL shaders, wrong inside a shader pack.
+// Rings go through the pack, the star and its beam are drawn after it.
 public final class Godforge {
 
 	private static final int RINGS = 3, MOST = 32;
-	// where TecTech puts each ring, and how fast it turns
+	// same as TecTech
 	private static final float[][] NUDGE = {{0f, -1f, 0f}, {0f, -1f, 0f}, {0.5f, -1f, 0f}};
 	private static final float[] SPEED = {7f / 6f, -5f / 4f, 3f};
-	// light of the star on the rings
 	private static final float BLOCK_LIGHT = 160f, SKY_LIGHT = 240f;
 
 	private static final int GL_ALL_ATTRIB_BITS = 0xFFFFF, GL_MODELVIEW = 0x1700, GL_PROJECTION = 0x1701,
@@ -59,7 +57,7 @@ public final class Godforge {
 		}
 	}
 
-	// The three rings are built one after the other, again when the textures change
+	// built in order, again on a texture reload
 	public static void addRing(StructureVBO ring) {
 		int i = nextRing;
 		nextRing = (nextRing + 1) % RINGS;
@@ -71,7 +69,7 @@ public final class Godforge {
 		return ringsDrawn;
 	}
 
-	// true when nothing is left to draw now
+	// true: TecTech must not draw it
 	public static boolean render(TileEntitySpecialRenderer renderer, TileEntity tile, double x, double y, double z, float partialTicks) {
 		if (failed || ringsDrawn || rings[RINGS - 1] == null || !(tile instanceof TileEntityForgeOfGods)) return false;
 		RenderScale.World world = RenderScale.world();
@@ -80,11 +78,11 @@ public final class Godforge {
 		if (world == RenderScale.World.SHADOW) return true;
 		Star star = new Star(renderer, tile, x, y, z, partialTicks);
 		if (RenderScale.packScale() > 0f) {
-			// the depth of a smaller image doesn't fit the screen: the star stays in it
+			// lower render resolution, the depth doesn't match the screen
 			draw(star);
 			return true;
 		}
-		// left there by a frame the pack never finished
+		// unfinished frames
 		if (stars.size() >= MOST) stars.clear();
 		if (stars.isEmpty()) {
 			view.clear();
@@ -130,7 +128,7 @@ public final class Godforge {
 		GL11.glPopAttrib();
 	}
 
-	// The world's depth is still there, so what stands before the star hides it
+	// the world depth is still bound
 	public static void afterPack() {
 		if (stars.isEmpty()) return;
 		Minecraft.func_71410_x().func_147110_a().func_147610_a(true);
@@ -150,7 +148,7 @@ public final class Godforge {
 		try {
 			for (Star star : stars) draw(star);
 		} catch (RuntimeException e) {
-			// back to how TecTech does it
+			// TecTech draws it again
 			failed = true;
 			e.printStackTrace();
 		} finally {

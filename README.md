@@ -133,6 +133,16 @@ Missing glowing blocks, wrong colours, bugs or ideas: come tell us on [Discord](
 
 <!-- changelog -->
 
+### Chroma Patch 1.2.1
+- GTNH: Forge of the Gods now looks right with shaders, it was pink on Photon, white on Eclipse and had black lines on Complementary
+- Includes Eclipse GTNH patch 1.2.1 and Photon GTNH patch 1.2.1 (1.7.10)
+
+### Eclipse GTNH patch 1.2.1
+- LittleTiles lights don't flicker or disappear anymore
+
+### Photon GTNH patch 1.2.1
+- LittleTiles lights don't flicker or disappear anymore
+
 ### Chroma Patch 1.2.0
 - GTNH: Complementary Unbound with Euphoria Patches is supported, the 1.7.10 jar writes "Unbound GTNH [OBS07-Chroma Patch]" next to the pack Euphoria Patcher makes
 - Unzipped shaderpacks (folders) are patched too, links and hidden folders inside them are skipped

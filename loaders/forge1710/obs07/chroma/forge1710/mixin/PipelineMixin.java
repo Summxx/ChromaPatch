@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.coderbot.iris.pipeline.DeferredWorldRenderingPipeline", remap = false)
 public abstract class PipelineMixin {
 
-	// the pack's image is on the screen
 	@Inject(method = "finalizeLevelRendering", at = @At("RETURN"))
 	private void chromapatch$afterPack(CallbackInfo ci) {
 		Godforge.afterPack();

@@ -41,7 +41,6 @@ public final class RenderScale {
 
 	enum World { NONE, SHADOW, PACK }
 
-	// what a shader pack is drawing now
 	static World world() {
 		packScale();
 		if (unavailable) return World.NONE;

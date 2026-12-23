@@ -1,7 +1,7 @@
 CHROMA 1
 @info 11
 id=photon_gtnh
-version=1.2.0
+version=1.2.1
 engine=1
 base=Photon v1.4
 name=Photon GTNH
@@ -10,7 +10,7 @@ detect.contains=Photon Shaders
 detect.excludes=OBS07
 detect.excludes.in=shaders/lang/en_US.lang,shaders/block.properties
 output=Photon [OBS07-Chroma Patch]
-changelog=- New tonemaps AgX and AgX Punchy: very bright lights fade to white instead of flat colour, neons keep a white core with a coloured glow\n- AgX Punchy is the default, Lottes and the others are still in Color Grading\n- Malisis forcefields are see-through again (dithered, they were opaque)\n- Nether portals glow less so they keep their colour\n- Carpenter's Blocks with a glowing glass cover (Managlass) no longer turn pink, you can see through them again
+changelog=- LittleTiles lights don't flicker or disappear anymore
 @mod shaders/block.properties 11 - f8a93f686c146e66d04bdf6737c5d5445ced1be8
 @hunk 6 160
 o d813caf9fef3 d813caf9fef3
@@ -4086,6 +4086,44 @@ o b220d5daf5b1 91fd4d98cc50
 =15
 =16
 =17
+@mod shaders/include/lighting/lpv/floodfill.glsl 1 - b082b5ae172a8032ebdafc8807dac6ff5018ecfe
+@hunk 7 7
+o c94baca740f9 b43c123189f9
+o 97e55b6dd535 fb8631ca8bfd
+o da39a3ee5e6b da39a3ee5e6b
+o dbfdfbeb1686 0d8ebdaed2fc
+o 42dcb5ee9342 cb42591c09fa
+o 92e6b886e83b 8fd52c6a391c
+o 1577d18bde88 a60d24e6aff4
+=0
+=1
+=2
++    uint block_id = texelFetch(voxel_sampler, pos, 0).x & 255u;
+=4
+=5
+=6
+@mod shaders/include/lighting/lpv/voxelization.glsl 1 - fee30cba156f78ad99594231a3c3773c65a1fdd8
+@hunk 7 13
+o 9fd11a84016a 66d05dc21209
+o da39a3ee5e6b da39a3ee5e6b
+o 2441a74fe166 990338d839a3
+o f8a12618b0ed cd17adce9029
+o e266bf187351 c2b7df6201fd
+o c2b7df6201fd c2b7df6201fd
+o 236b2c747eac 236b2c747eac
+=0
+=1
+=2
++#if VOXEL_VOLUME_SIZE <= 256
++        // OBS07 patch: LittleTiles, lights keep their voxel
++        uint emissive = uint(32u <= (block_id & 127u) && (block_id & 127u) < 80u);
++        imageAtomicMax(voxel_img, ivec3(voxel_pos), block_id | (emissive << 8u));
++#else
+=3
++#endif
+=4
+=5
+=6
 @mod shaders/include/lighting/specular_lighting.glsl 6 - fd6c3df060c3f6fccfb11420716d3a691a9059aa
 @hunk 6 10
 o 236b2c747eac 236b2c747eac
@@ -4990,7 +5028,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =2
 +option.OBS07_PATCH_LABEL               = §6OBS07 Chroma Patch§r - GTNH
 +prefix.OBS07_PATCH_LABEL               = V
-+value.OBS07_PATCH_LABEL.0              = 1.2.0
++value.OBS07_PATCH_LABEL.0              = 1.2.1
 =3
 =4
 =5
@@ -5125,7 +5163,7 @@ add value.INFO.3 1
 add option.OBS07_PATCH_LABEL 1
 |prefix.OBS07_PATCH_LABEL               = V
 add prefix.OBS07_PATCH_LABEL 1
-|value.OBS07_PATCH_LABEL.0              = 1.2.0
+|value.OBS07_PATCH_LABEL.0              = 1.2.1
 add value.tonemap.tonemap_reinhard_jodie 1
 |value.tonemap.tonemap_agx = AgX
 add value.tonemap.tonemap_agx 1
@@ -6261,6 +6299,26 @@ o 4fdc2dfc9351 4fdc2dfc9351
 =4
 =5
 =6
+@mod shaders/program/shadow.vsh 1 - 1899537bbbee5adc50b58d37e9e5a77549c6391d
+@hunk 7 11
+o ef2e022455a2 ef2e022455a2
+o da39a3ee5e6b da39a3ee5e6b
+o 359dbf35c46c 359dbf35c46c
+o 867ff1501545 867ff1501545
+o da39a3ee5e6b da39a3ee5e6b
+o c4316d634819 c4316d634819
+o 236b2c747eac 236b2c747eac
+=0
+=1
+=2
++#if VOXEL_VOLUME_SIZE <= 256
++layout (r32ui) uniform uimage3D voxel_img;
++#else
+=3
++#endif
+=4
+=5
+=6
 @mod shaders/settings.glsl 8 - 2fcb7b64f70ce188ea117cb3ca499d396b1d4105
 @hunk 8 8
 o e0fea2bb5e21 8f8d0afe5a1f
@@ -6408,7 +6466,7 @@ o da39a3ee5e6b da39a3ee5e6b
 =4
 =5
 =6
-@mod shaders/shaders.properties 7 - 432a15b06cb7a4d793a262227126577cedcf047d
+@mod shaders/shaders.properties 8 - 432a15b06cb7a4d793a262227126577cedcf047d
 @hunk 11 15
 o 878290430f73 878290430f73
 o f9e417cfc7d1 f9e417cfc7d1
@@ -6548,6 +6606,51 @@ o e3321043398a e3321043398a
 =3
 =4
 =5
+@hunk 22 22
+o a28ff659e280 a28ff659e280
+o da39a3ee5e6b da39a3ee5e6b
+o 68b92eb71120 68b92eb71120
+o 0e8595490c3e 0e8595490c3e
+o da39a3ee5e6b da39a3ee5e6b
+o 963f15243674 963f15243674
+o 79e353c58726 79e353c58726
+o 1ac88cd66d1e 1ac88cd66d1e
+o 9e13e4250e71 9e13e4250e71
+o da39a3ee5e6b da39a3ee5e6b
+o 83ba10ded9bf 83ba10ded9bf
+o cd5ad2349e35 cd5ad2349e35
+o ed9e80a26308 ed9e80a26308
+o b85fd8d7ff1e b85fd8d7ff1e
+o da39a3ee5e6b da39a3ee5e6b
+o f8208000315d f8208000315d
+o 58cd0ddcb1ca 58cd0ddcb1ca
+o 675f5a6c439b 675f5a6c439b
+o c05bec91d2b6 c05bec91d2b6
+o da39a3ee5e6b da39a3ee5e6b
+o 84b37e919aab 84b37e919aab
+o e016cad9edbf e016cad9edbf
+=0
+=1
+=2
++image.voxel_img = voxel_sampler red_integer r32ui unsigned_int true false 64 64 64
+=4
+=5
+=6
+=7
++image.voxel_img = voxel_sampler red_integer r32ui unsigned_int true false 96 96 96
+=9
+=10
+=11
+=12
++image.voxel_img = voxel_sampler red_integer r32ui unsigned_int true false 128 128 128
+=14
+=15
+=16
+=17
++image.voxel_img = voxel_sampler red_integer r32ui unsigned_int true false 256 256 256
+=19
+=20
+=21
 @props shaders/shaders.properties 48
 del texture.deferred.depthtex0
 ins profile.low !SHADOW_SSRT !PHOTONICS_ENABLED
