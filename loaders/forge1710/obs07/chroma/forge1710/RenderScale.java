@@ -39,6 +39,23 @@ public final class RenderScale {
 		saved = null;
 	}
 
+	enum World { NONE, SHADOW, PACK }
+
+	// what a shader pack is drawing now
+	static World world() {
+		packScale();
+		if (unavailable) return World.NONE;
+		try {
+			if (!((Optional<?>) currentPack.invoke(null)).isPresent()) return World.NONE;
+			if ((Boolean) shadows.invoke(null)) return World.SHADOW;
+			Object manager = pipelines.invoke(null);
+			Object current = manager == null ? null : pipeline.invoke(manager);
+			return current == null || "NONE".equals(String.valueOf(phase.invoke(current))) ? World.NONE : World.PACK;
+		} catch (Throwable t) {
+			return World.NONE;
+		}
+	}
+
 	// render scale of the world pass, 0 when there is none
 	private static float scale() {
 		try {

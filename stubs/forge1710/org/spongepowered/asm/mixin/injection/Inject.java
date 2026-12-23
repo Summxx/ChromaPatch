@@ -4,4 +4,5 @@ import java.lang.annotation.*;
 public @interface Inject {
 	String[] method() default {};
 	At[] at();
+	boolean cancellable() default false;
 }
