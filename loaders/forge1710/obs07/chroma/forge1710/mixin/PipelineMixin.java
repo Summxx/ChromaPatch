@@ -1,6 +1,6 @@
 package obs07.chroma.forge1710.mixin;
 
-import obs07.chroma.forge1710.Godforge;
+import obs07.chroma.forge1710.AfterPack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -11,6 +11,6 @@ public abstract class PipelineMixin {
 
 	@Inject(method = "finalizeLevelRendering", at = @At("RETURN"))
 	private void chromapatch$afterPack(CallbackInfo ci) {
-		Godforge.afterPack();
+		AfterPack.flush();
 	}
 }

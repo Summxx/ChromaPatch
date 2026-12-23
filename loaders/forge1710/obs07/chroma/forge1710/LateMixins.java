@@ -20,6 +20,6 @@ public final class LateMixins implements ILateMixinLoader {
 	public List<String> getMixins(Set<String> loadedMods) {
 		if (!loadedMods.contains("gtnhlib")) return Collections.emptyList();
 		if (!loadedMods.contains("tectech") || !loadedMods.contains("angelica")) return Collections.singletonList("ShaderProgramMixin");
-		return Arrays.asList("ShaderProgramMixin", "GodforgeMixin", "PipelineMixin");
+		return Arrays.asList("ShaderProgramMixin", "GodforgeMixin", "MultiblockEffectMixin", "PipelineMixin");
 	}
 }

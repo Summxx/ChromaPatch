@@ -1,5 +1,6 @@
 package obs07.chroma.forge1710;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.IntBuffer;
 import java.util.Optional;
@@ -52,6 +53,20 @@ public final class RenderScale {
 			return current == null || "NONE".equals(String.valueOf(phase.invoke(current))) ? World.NONE : World.PACK;
 		} catch (Throwable t) {
 			return World.NONE;
+		}
+	}
+
+	// depth texture without the translucent blocks, 0 when there is none
+	static int depthBehindGlass() {
+		try {
+			Object current = pipeline.invoke(pipelines.invoke(null));
+			Field targets = current.getClass().getDeclaredField("renderTargets");
+			targets.setAccessible(true);
+			Object held = targets.get(current);
+			Object depth = held.getClass().getMethod("getDepthTextureNoTranslucents").invoke(held);
+			return (Integer) depth.getClass().getMethod("getTextureId").invoke(depth);
+		} catch (Throwable t) {
+			return 0;
 		}
 	}
 
